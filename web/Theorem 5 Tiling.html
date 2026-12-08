@@ -1,0 +1,1418 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Theorem 5 Tiling</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<style>
+/* Layout: title strip, control rail and step rail, then a workbench: the figure canvas fills the left,
+   step notes and live numbers sit in a 400px column that scrolls on its own; phones stack everything. */
+:root{
+  --bg:#edf0f4; --surface:#fbfcfd; --raise:#ffffff; --ink:#18202b; --muted:#5b6676; --line:#d3d9e2; --soft:#e5eaf1;
+  --accent:#3b6fb6; --accent-soft:#dbe5f3; --on-accent:#ffffff;
+  --red:#c8102e; --blue:#1f4e9c; --amber:#d99500; --good:#2b7a4b; --warn:#a65800;
+  --plane:#ffffff; --outside:#e8ecf1; --hatch:#cdd4de; --edge:#2b2b2b; --dust:#d7dde7;
+  --fill0:#dbe7f5; --fill1:#f6e3c6; --fill2:#d9ecdc; --fill3:#ecdcef; --tint:#d4e1f3; --base:#3b6fb6; --on-base:#ffffff;
+  --f-math:"STIX Two Text","Times New Roman",Times,serif;
+  --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1117; --surface:#121922; --raise:#17202b; --ink:#e3e8ef; --muted:#97a3b4; --line:#263140; --soft:#1b2430;
+    --accent:#7aa5ea; --accent-soft:#1c2b42; --on-accent:#0b1220;
+    --red:#ff6476; --blue:#82abff; --amber:#f2b440; --good:#62c48e; --warn:#f2a54a;
+    --plane:#0f151d; --outside:#0a0e13; --hatch:#1c2430; --edge:#97a3b3; --dust:#202833;
+    --fill0:#1d2b40; --fill1:#3b2f20; --fill2:#1c3326; --fill3:#30253a; --tint:#1e3150; --base:#3f6db3; --on-base:#ffffff;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1117; --surface:#121922; --raise:#17202b; --ink:#e3e8ef; --muted:#97a3b4; --line:#263140; --soft:#1b2430;
+  --accent:#7aa5ea; --accent-soft:#1c2b42; --on-accent:#0b1220;
+  --red:#ff6476; --blue:#82abff; --amber:#f2b440; --good:#62c48e; --warn:#f2a54a;
+  --plane:#0f151d; --outside:#0a0e13; --hatch:#1c2430; --edge:#97a3b3; --dust:#202833;
+  --fill0:#1d2b40; --fill1:#3b2f20; --fill2:#1c3326; --fill3:#30253a; --tint:#1e3150; --base:#3f6db3; --on-base:#ffffff;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-ui);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+button,input,output{font:inherit;color:inherit}
+.m{font-family:var(--f-math);font-size:1.08em;white-space:nowrap}
+.m i,.m em{font-style:italic}
+sub,sup{font-size:.72em;line-height:0}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:.93em}
+
+.app{display:flex;flex-direction:column;gap:12px;padding-block:14px 16px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));min-height:100%}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px}
+.top h1{margin:0;font:600 26px/1.15 var(--f-math);letter-spacing:.005em;text-wrap:balance}
+.top .cite{margin:0;color:var(--muted);font-size:13px;max-width:72ch}
+.top .cite em{font-family:var(--f-math);font-size:1.06em}
+
+/* control rail */
+.rail{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.ctl{display:flex;align-items:center;gap:10px;min-width:0}
+.lab{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lab.mv{font:italic 17px/1 var(--f-math);letter-spacing:0;text-transform:none;color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--raise)}
+.seg button{border:0;background:transparent;padding:6px 12px;cursor:pointer;min-width:38px;line-height:1.3}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:600}
+.seg button:hover:not([aria-pressed="true"]){background:var(--soft)}
+.ctl.a{flex:1 1 320px}
+.ctl.a input[type=range]{flex:1 1 140px;min-width:100px;accent-color:var(--accent);height:24px}
+.ctl.a output{font-family:var(--f-mono);font-variant-numeric:tabular-nums;min-width:3.6em;text-align:right;font-weight:500}
+.presets{display:inline-flex;gap:6px}
+.chip{border:1px solid var(--line);background:var(--raise);border-radius:999px;padding:3px 10px;font-size:12.5px;cursor:pointer;font-family:var(--f-mono)}
+.chip:hover{background:var(--soft)}
+.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:500}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* step rail */
+.steps{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.steps ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.steps li{display:flex;min-width:0}
+.sbtn{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;text-align:left}
+.sbtn .no{font:600 12px/1 var(--f-mono);color:var(--muted)}
+.sbtn .tx{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbtn.done{background:var(--accent-soft)}
+.sbtn[aria-current="step"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sbtn[aria-current="step"] .no{color:var(--on-accent)}
+.sbtn:hover:not([aria-current="step"]){border-color:var(--accent)}
+.nav{border:1px solid var(--line);background:var(--surface);border-radius:10px;width:40px;cursor:pointer;font-size:18px;line-height:1}
+.nav:disabled{opacity:.4;cursor:default}
+
+/* workbench */
+.bench{display:flex;flex-direction:column;gap:14px}
+.figure{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+.stage{position:relative;width:100%;aspect-ratio:1/1;max-height:74vh;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--plane)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.stage canvas.disk{touch-action:manipulation;cursor:crosshair}
+.stage canvas.dragging{cursor:grabbing}
+.caption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 18px;min-height:22px;padding:0 4px;font-size:12.5px}
+.hud{color:var(--muted);margin-left:auto;text-align:right}
+.reset{position:absolute;top:10px;right:10px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 10px;font-size:12.5px;cursor:pointer;box-shadow:0 2px 8px rgba(10,20,40,.12)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;min-width:0}
+.legend > span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i.ln{display:inline-block;width:18px;height:0;border-top:3px solid currentColor}
+.legend i.dash{display:inline-block;width:18px;height:0;border-top:2px dashed currentColor}
+.legend i.sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--edge)}
+.tip{position:absolute;z-index:3;pointer-events:none;min-width:150px;max-width:240px;padding:8px 10px;border-radius:9px;background:var(--raise);border:1px solid var(--line);box-shadow:0 6px 18px rgba(10,20,40,.16);font-size:12.5px;line-height:1.45}
+.tip .h{font-family:var(--f-math);font-size:16px;margin-bottom:2px}
+
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;min-width:0}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 4px}
+.card h2{margin:0 0 10px;font:600 21px/1.2 var(--f-math);text-wrap:balance}
+.card h3{margin:16px 0 6px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.card p{margin:0 0 10px;max-width:65ch}
+.card p:last-child{margin-bottom:0}
+.calc{background:var(--soft);border-radius:9px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:5px;overflow-x:auto}
+.calc .ln{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.calc .ln .v{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink)}
+.calc .ln .note{font-size:12px;color:var(--muted)}
+.tw{overflow-x:auto;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th .m{text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink)}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:4px 8px 4px 0;border-bottom:1px solid var(--line)}
+td{padding:4px 8px 4px 0;border-bottom:1px solid var(--soft);vertical-align:baseline;white-space:nowrap}
+td.r,th.r{text-align:right}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;margin:0}
+.kv dt{color:var(--ink)}
+.kv dd{margin:0;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:13px}
+.flags{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.flag{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-radius:9px;border:1px solid var(--line);font-size:13px;line-height:1.45}
+.flag .dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;margin-top:5px;background:var(--muted)}
+.flag.good .dot{background:var(--good)} .flag.warn .dot{background:var(--warn)}
+.flag.warn{border-color:color-mix(in srgb, var(--warn) 55%, var(--line))}
+.flag.good{border-color:color-mix(in srgb, var(--good) 45%, var(--line))}
+.ok{color:var(--good);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.hoverbox{font-size:13px;color:var(--muted)}
+
+@media (min-width:640px){
+  .stage{aspect-ratio:4/3}
+}
+@media (max-width:760px){
+  .steps ol{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sbtn{flex-direction:column;gap:2px;padding:6px 7px}
+  .sbtn .tx{font-size:12px}
+  .nav{width:32px}
+  .top h1{font-size:23px}
+  .rail{gap:10px 16px;padding:10px 12px}
+  .ctl.a{flex-wrap:wrap}
+}
+@media (min-width:980px) and (min-height:640px){
+  .app{height:100%;overflow:hidden}
+  .bench{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px}
+  .figure{height:100%}
+  .stage{aspect-ratio:auto;flex:1 1 auto;height:auto;max-height:none;min-height:360px}
+  .side{overflow-y:auto;min-height:0;padding-right:2px}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+</style>
+
+<div class="app">
+  <header class="top">
+    <h1>Theorem 5 Tiling</h1>
+    <p class="cite">Margulis &amp; Mozes, <em>Aperiodic tilings of the hyperbolic plane by convex polygons</em>, Israel J. Math. 107 (1998) 319&ndash;325. The polygon <span class="m"><i>P</i><sub><i>a</i></sub></span> and its tessellation of the hyperbolic plane, built in eight steps.</p>
+  </header>
+
+  <section class="rail" aria-label="Parameters">
+    <div class="ctl">
+      <span class="lab mv" id="nLab">n</span>
+      <div class="seg" role="group" aria-labelledby="nLab" id="nSeg">
+        <button type="button" id="n5" data-n="5" aria-pressed="true">5</button>
+        <button type="button" id="n6" data-n="6" aria-pressed="false">6</button>
+        <button type="button" id="n7" data-n="7" aria-pressed="false">7</button>
+        <button type="button" id="n8" data-n="8" aria-pressed="false">8</button>
+      </div>
+    </div>
+    <div class="ctl a">
+      <label class="lab mv" for="aRange">a</label>
+      <input type="range" id="aRange" min="0.05" max="3" step="0.01" value="1" aria-describedby="aOut">
+      <output id="aOut" for="aRange">1.00</output>
+      <div class="presets" role="group" aria-label="Preset values of a">
+        <button type="button" class="chip" id="pre010" data-a="0.10" aria-pressed="false">0.10</button>
+        <button type="button" class="chip" id="pre1" data-a="1.00" aria-pressed="true">1</button>
+        <button type="button" class="chip" id="pre2" data-a="2.00" aria-pressed="false">2</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="lab" id="modelLab">Model</span>
+      <div class="seg" role="group" aria-labelledby="modelLab" id="modelSeg">
+        <button type="button" id="mUhp" data-model="uhp" aria-pressed="true">Half-plane</button>
+        <button type="button" id="mDisk" data-model="disk" aria-pressed="false">Disk</button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="steps" aria-label="Construction steps">
+    <button type="button" class="nav" id="prevStep" aria-label="Previous step">&#8249;</button>
+    <ol id="stepList"></ol>
+    <button type="button" class="nav" id="nextStep" aria-label="Next step">&#8250;</button>
+  </nav>
+
+  <main class="bench">
+    <div class="figure">
+      <div class="stage" id="stage">
+        <canvas id="cv" tabindex="0" aria-label="Figure"></canvas>
+        <button type="button" class="reset" id="resetView" hidden>Reset view</button>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <div class="caption">
+        <div class="legend" id="legend" hidden></div>
+        <div class="hud" id="hud"></div>
+      </div>
+    </div>
+    <aside class="side">
+      <article class="card" id="notes" aria-live="polite"></article>
+      <section class="card" id="numbers" aria-label="Live numbers"></section>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function(){
+'use strict';
+const PI = Math.PI, DEG = 180/Math.PI;
+const $ = s => document.querySelector(s);
+const cv = $('#cv'), ctx = cv.getContext('2d');
+const stageEl = $('#stage'), tipEl = $('#tip'), hudEl = $('#hud'), legendEl = $('#legend'), resetBtn = $('#resetView');
+const notesEl = $('#notes'), numsEl = $('#numbers');
+const mqReduce = matchMedia('(prefers-reduced-motion: reduce)');
+const mqCoarse = matchMedia('(pointer: coarse)');
+const CAP = 4000, EPS_PX = 1.5;
+
+const STEPS = [
+  {short:'Vertices', title:'Place the vertices'},
+  {short:'Edges', title:'Join them by geodesics'},
+  {short:'Angles', title:'Measure the angles'},
+  {short:'One row', title:'One row via S_a'},
+  {short:'Rows ±1', title:'Rows above and below via T'},
+  {short:'Levels', title:'Many levels'},
+  {short:'Tiling', title:'The full tiling'},
+  {short:'Colouring', title:'Red and blue edges'}
+];
+
+const st = { n:5, a:1, step:1, model:'uhp', view:{S:100,Px:0,Py:0}, userMoved:false, hover:null,
+  W:0, H:0, dpr:1, morph:null, viewAnim:null, reveal:null, raf:0, tileCount:0, capped:false, cover:null };
+let G = null;           // geometry for the current n, a
+let C = {};             // colours read from the CSS tokens
+let hatch = null;
+
+/* ------------------------------------------------------------------ geometry (upper half-plane) */
+function geometry(n, a){
+  const k = n - 3, rho = Math.sqrt(1 + a*a/4), delta = Math.atan(a/2);
+  const V = [];
+  for (let j = 1; j <= n-2; j++) V.push([(j-1)*a, 1]);
+  V.push([k*a, k], [0, k]);
+  const ang = V.map((_, j) => (j === 0 || j === n-3) ? PI/2 - delta : (j < n-3 ? PI - 2*delta : PI/2 + delta));
+  const g = {n, k, a, rho, delta, V, ang, area: 2*(n-4)*delta, x: Math.acosh(1 + a*a/2), y: Math.log(k),
+    width: k*a, diag: Math.hypot(k*a, k*rho - 1), bases: new Map()};
+  g.thin = Math.min(1, 2.5*Math.min(k*a, k - rho)/g.diag);
+  g.hRatio = Math.min(1, 1.2*k*a/g.diag); g.vRatio = Math.min(1, (k - 1)/g.diag);   // < 1 for long thin tiles (small a)
+  g.angNum = V.map((p, j) => angleAt(p, V[(j-1+n)%n], V[(j+1)%n]));
+  return g;
+}
+function tangentH(p, q){
+  if (Math.abs(p[0]-q[0]) < 1e-12) return [0, q[1] > p[1] ? 1 : -1];
+  const c = (q[0]*q[0] + q[1]*q[1] - p[0]*p[0] - p[1]*p[1]) / (2*(q[0]-p[0]));
+  let tx = -p[1], ty = p[0] - c;
+  if (tx*(q[0]-p[0]) + ty*(q[1]-p[1]) < 0){ tx = -tx; ty = -ty; }
+  const L = Math.hypot(tx, ty); return [tx/L, ty/L];
+}
+function angleAt(p, prev, next){
+  const u = tangentH(p, prev), v = tangentH(p, next);
+  return Math.acos(Math.max(-1, Math.min(1, u[0]*v[0] + u[1]*v[1])));
+}
+function sampleEdge(p, q, N, out){           // N points from p (inclusive) towards q (exclusive)
+  if (Math.abs(p[0]-q[0]) < 1e-12){
+    const r = q[1]/p[1];
+    for (let s = 0; s < N; s++) out.push(p[0], p[1]*Math.pow(r, s/N));
+    return;
+  }
+  const c = (q[0]*q[0] + q[1]*q[1] - p[0]*p[0] - p[1]*p[1]) / (2*(q[0]-p[0]));
+  const r = Math.hypot(p[0]-c, p[1]);
+  const t0 = Math.atan2(p[1], p[0]-c), t1 = Math.atan2(q[1], q[0]-c);
+  for (let s = 0; s < N; s++){ const t = t0 + (t1-t0)*s/N; out.push(c + r*Math.cos(t), r*Math.sin(t)); }
+}
+const NS = [1,2,3,4,6,8,12,16,24,32,64,128,256];
+function pickN(px){ const want = px/9; for (const N of NS) if (N >= want) return N; return 256; }
+// Boundary samples of P_a for a tile that is about px pixels across. Arcs and vertical sides get
+// their own counts: long thin tiles (small a) need few samples on their short arcs, and in the
+// half-plane a vertical side is straight, so one segment is exact.
+// In the disk, tiles near the boundary are bent more than their vertex box suggests, so arcs get
+// denser samples there (at least two chords once a tile is a few pixels across).
+function base(px){
+  const uhp = PJ.mode === 'uhp';
+  const nh = uhp ? pickN(px*G.hRatio) : Math.max(px*G.hRatio >= 4 ? 2 : 1, pickN(1.5*px*G.hRatio));
+  const nv = uhp ? 1 : pickN(px*G.vRatio), key = nh*1000 + nv;
+  let b = G.bases.get(key); if (b) return b;
+  const out = [], off = [];
+  for (let j = 0; j < G.n; j++){ off.push(out.length/2); const vert = j === G.n - 3 || j === G.n - 1; sampleEdge(G.V[j], G.V[(j+1)%G.n], vert ? nv : nh, out); }
+  off.push(out.length/2);
+  b = {arr: new Float64Array(out), off}; G.bases.set(key, b); return b;
+}
+function tileVertex(l, m, j){ const s = Math.pow(G.k, l), v = G.V[((j%G.n)+G.n)%G.n]; return [s*(v[0] + m*G.width), s*v[1]]; }
+function inBase(x, y){
+  const {k, a, rho, width} = G;
+  if (!(x > 0 && x < width)) return false;
+  const ct = width/2;
+  if ((x-ct)*(x-ct) + y*y > k*k*rho*rho) return false;
+  for (let j = 0; j < k; j++){ const c = (j+0.5)*a; if ((x-c)*(x-c) + y*y < rho*rho) return false; }
+  return true;
+}
+function tilesAt(x, y, firstOnly){
+  const k = G.k, out = [];
+  const l0 = Math.floor(Math.log(y)/Math.log(k));
+  for (let l = l0-2; l <= l0+2; l++){
+    const s = Math.pow(k, l), X = x/s, Y = y/s, m0 = Math.floor(X/G.width);
+    for (let m = m0-1; m <= m0+1; m++){
+      if (inBase(X - m*G.width, Y)){ out.push({l, m}); if (firstOnly) return out; }
+    }
+  }
+  return out;
+}
+function coverage(trials){
+  let seed = 20261014;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const c = [0, 0, 0];
+  for (let i = 0; i < trials; i++){
+    const x = -20 + 40*rnd(), y = Math.exp(-5 + 10*rnd());
+    c[Math.min(tilesAt(x, y, false).length, 2)]++;
+  }
+  return c;
+}
+
+/* ------------------------------------------------------------------ projection */
+// math screen coords have Y pointing up; pixel y = H - Y.
+const PJ = {mode:'uhp', S:1, Px:0, Py:0, Cx:0, Cy:0, R:1, t:0, al:1, ox:0, oy:0, H:0};
+let PX = 0, PY = 0;
+function proj(x, y){
+  if (PJ.mode === 'uhp'){ PX = PJ.Px + PJ.S*x; PY = PJ.H - (PJ.Py + PJ.S*y); return; }
+  let dx, dy, kx = 0, ky = 0;
+  if (PJ.mode === 'disk'){ dx = x; dy = y + 1; }
+  else { const t = PJ.t; dx = t*x + (1-t)*PJ.al; dy = t*(y + 1); kx = (1-t)*PJ.ox; ky = (1-t)*PJ.oy; }
+  const nx = x, ny = y - 1, d = dx*dx + dy*dy;
+  const wr = (nx*dx + ny*dy)/d, wi = (ny*dx - nx*dy)/d;
+  PX = PJ.Cx + kx + PJ.R*wr; PY = PJ.H - (PJ.Cy + ky + PJ.R*wi);
+}
+function P(x, y){ proj(x, y); return [PX, PY]; }
+function diskGeom(){ const pad = st.W < 520 ? 22 : 30; return {Cx: st.W/2, Cy: st.H/2, R: Math.max(40, Math.min(st.W, st.H)/2 - pad)}; }
+function ease(u){ return u < 0.5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2; }
+function viewNow(now){
+  const A = st.viewAnim; if (!A) return st.view;
+  const u = ease(Math.min(1, (now - A.t0)/A.dur));
+  const lS = Math.log(A.from.S)*(1-u) + Math.log(A.to.S)*u, S = Math.exp(lS);
+  // interpolate the world point at the canvas centre so the motion looks like a camera move
+  const cf = [(st.W/2 - A.from.Px)/A.from.S, (st.H/2 - A.from.Py)/A.from.S];
+  const ct = [(st.W/2 - A.to.Px)/A.to.S, (st.H/2 - A.to.Py)/A.to.S];
+  const cx = cf[0]*(1-u) + ct[0]*u, cy = cf[1]*(1-u) + ct[1]*u;
+  return {S, Px: st.W/2 - S*cx, Py: st.H/2 - S*cy};
+}
+// the picture changes fastest near t = 0, so time runs linearly in sqrt(t)
+function morphT(now){ const M = st.morph; const u = ease(Math.min(1, (now - M.t0)/M.dur)); const a = Math.sqrt(M.from), b = Math.sqrt(M.to), tau = a + (b - a)*u; return tau*tau; }
+function updatePJ(now){
+  const v = viewNow(now), d = diskGeom();
+  PJ.H = st.H; PJ.S = v.S; PJ.Px = v.Px; PJ.Py = v.Py; PJ.Cx = d.Cx; PJ.Cy = d.Cy; PJ.R = d.R;
+  if (st.morph){
+    PJ.t = morphT(now); PJ.al = d.R/v.S; PJ.ox = v.Px - d.Cx; PJ.oy = v.Py + v.S - d.Cy;
+    PJ.mode = PJ.t <= 1e-4 ? 'uhp' : PJ.t >= 1 - 1e-4 ? 'disk' : 'morph';
+  } else { PJ.mode = st.model; PJ.t = st.model === 'disk' ? 1 : 0; }
+}
+
+/* ------------------------------------------------------------------ views per step (half-plane) */
+function levelRange(step){ return step <= 4 ? [0, 0] : step === 5 ? [-1, 1] : step === 6 ? [-2, 2] : null; }
+function fitView(step){
+  const {k, a, rho} = G, cx = k*a/2;
+  let ytop, hw;
+  if (step <= 3){ ytop = k*rho*1.1; hw = st.W/st.H < 1.25 ? Math.max(0.7*k*a, 0.6*k*rho) : k*rho*1.03; }
+  else if (step === 4){ ytop = k*rho*1.9; hw = 1.6*k*a; }
+  else if (step === 5){ ytop = k*k*rho*1.12; hw = 0.8*k*k*a; }
+  else { ytop = k*k*rho*1.55; hw = 0.9*k*k*a; }
+  const bottom = Math.max(26, st.H*0.06), pad = 12;
+  const S = Math.min((st.H - bottom - pad)/ytop, (st.W - 2*pad)/(2*hw));
+  return {S, Px: st.W/2 - S*cx, Py: bottom};
+}
+
+/* ------------------------------------------------------------------ tile enumeration */
+function enumUHP(v, range){
+  const {k, width, diag, rho} = G, {S, Px, Py} = v;
+  const x0 = -Px/S, x1 = (st.W - Px)/S, ytop = (st.H - Py)/S, ybot = -Py/S;
+  const list = []; let capped = false;
+  if (ytop <= 0) return {list, capped};
+  let lhi = Math.floor(Math.log(ytop)/Math.log(k)) + 1, llo = -400;
+  if (range){ lhi = Math.min(lhi, range[1]); llo = range[0]; }
+  for (let l = lhi; l >= llo; l--){
+    const s = Math.pow(k, l);
+    if (s*k*rho < ybot) break;
+    const px = S*s*diag;
+    if (px < EPS_PX) break;
+    const w = s*width, m0 = Math.floor(x0/w), m1 = Math.floor(x1/w);
+    if (list.length + (m1 - m0 + 1) > CAP){ capped = true; break; }
+    for (let m = m0; m <= m1; m++) list.push({l, m, s, px});
+  }
+  return {list, capped};
+}
+function cayBox(l, m, s){
+  let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+  for (const v of G.V){
+    const x = s*(v[0] + m*G.width), y = s*v[1];
+    const dx = x, dy = y + 1, d = dx*dx + dy*dy;
+    const wr = (x*dx + (y-1)*dy)/d, wi = ((y-1)*dx - x*dy)/d;
+    if (wr < minx) minx = wr; if (wr > maxx) maxx = wr; if (wi < miny) miny = wi; if (wi > maxy) maxy = wi;
+  }
+  return Math.max(maxx - minx, maxy - miny);
+}
+function enumDisk(R, range, eps){
+  const {k, width, diag} = G, lk = Math.log(k);
+  let l0 = Math.floor(Math.log(eps/(2*R*diag))/lk) - 1, l1 = Math.ceil(Math.log(2*R*diag/eps)/lk) + 2;
+  if (range){ l0 = Math.max(l0, range[0]); l1 = Math.min(l1, range[1]); }
+  const list = [];
+  for (let l = l0; l <= l1; l++){
+    const s = Math.pow(k, l), L = s*diag;
+    const X2 = 2*R*L/eps - (s + 1)*(s + 1);
+    if (X2 <= 0) continue;
+    const X = Math.sqrt(X2), w = s*width;
+    const m0 = Math.floor(-X/w) - 1, m1 = Math.ceil(X/w) + 1;
+    for (let m = m0; m <= m1; m++){
+      const px = R*cayBox(l, m, s);
+      if (px < eps) continue;
+      list.push({l, m, s, px});
+      if (list.length > CAP) return null;
+    }
+  }
+  return list;
+}
+let diskCache = {key: '', val: null};
+function tilesDisk(range, eps0){
+  const key = [G.n, G.a, range ? range.join(':') : 'all', PJ.R, eps0 || EPS_PX].join('|');
+  if (diskCache.key === key) return diskCache.val;
+  diskCache = {key, val: tilesDiskUncached(range, eps0)};
+  return diskCache.val;
+}
+function tilesDiskUncached(range, eps0){
+  let eps = eps0 || EPS_PX;
+  for (let it = 0; it < 30; it++){
+    const L = enumDisk(PJ.R, range, eps);
+    if (L) return {list: L, capped: it > 0};
+    eps *= 1.3;
+  }
+  return {list: [], capped: true};
+}
+function baseOnly(){
+  let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+  for (const v of G.V){ proj(v[0], v[1]); minx = Math.min(minx, PX); maxx = Math.max(maxx, PX); miny = Math.min(miny, PY); maxy = Math.max(maxy, PY); }
+  return {list: [{l:0, m:0, s:1, px: Math.max(maxx-minx, maxy-miny)}], capped:false};
+}
+function currentTiles(){
+  if (st.step <= 3) return baseOnly();
+  if (st.morph) return {list: st.morph.tiles, capped: false};
+  const range = levelRange(st.step);
+  return PJ.mode === 'uhp' ? enumUHP({S:PJ.S, Px:PJ.Px, Py:PJ.Py}, range) : tilesDisk(range);
+}
+function morphTiles(){
+  if (st.step <= 3) return [];
+  const range = levelRange(st.step), map = new Map();
+  const saveMode = PJ.mode; PJ.mode = 'disk';
+  const a = enumUHP(st.view, range).list, b = tilesDisk(range, 2.2).list;
+  PJ.mode = saveMode;
+  for (const T of a) map.set(T.l + ',' + T.m, Object.assign({}, T));
+  for (const T of b){ const key = T.l + ',' + T.m, o = map.get(key); if (o) o.px = Math.max(o.px, T.px); else map.set(key, Object.assign({}, T)); }
+  return Array.from(map.values());
+}
+
+/* ------------------------------------------------------------------ colours */
+function readColours(){
+  const cs = getComputedStyle(document.documentElement);
+  const g = n => cs.getPropertyValue('--' + n).trim();
+  ['ink','muted','line','soft','accent','red','blue','amber','good','warn','plane','outside','hatch','edge','dust',
+   'fill0','fill1','fill2','fill3','tint','base','on-base','surface','raise'].forEach(n => C[n.replace('-', '_')] = g(n));
+  const dpr = st.dpr || 1, sz = Math.round(9*dpr);
+  const pc = document.createElement('canvas'); pc.width = pc.height = sz;
+  const p = pc.getContext('2d');
+  p.fillStyle = C.outside; p.fillRect(0, 0, sz, sz);
+  p.strokeStyle = C.hatch; p.lineWidth = Math.max(1, dpr*0.9);
+  p.beginPath(); p.moveTo(-1, sz+1); p.lineTo(sz+1, -1); p.moveTo(-1, 1); p.lineTo(1, -1); p.moveTo(sz-1, sz+1); p.lineTo(sz+1, sz-1); p.stroke();
+  hatch = ctx.createPattern(pc, 'repeat');
+  if (hatch && hatch.setTransform) hatch.setTransform(new DOMMatrix([1/dpr, 0, 0, 1/dpr, 0, 0]));
+}
+
+/* ------------------------------------------------------------------ text on canvas */
+const FM = '"STIX Two Text", "Times New Roman", serif', FMONO = '"IBM Plex Mono", ui-monospace, monospace';
+function fontFor(style, size){
+  const small = Math.round(size*0.7*10)/10;
+  switch (style){
+    case 'i': return 'italic ' + size + 'px ' + FM;
+    case 'r': return size + 'px ' + FM;
+    case 'mono': return (size-1.5) + 'px ' + FMONO;
+    case 'isub': return 'italic ' + small + 'px ' + FM;
+    default: return small + 'px ' + FM; // sub, sup
+  }
+}
+function layoutRich(parts, size){
+  let x = 0, subStart = null, subW = 0; const out = [];
+  for (const [text, style] of parts){
+    ctx.font = fontFor(style, size);
+    const w = ctx.measureText(text).width;
+    let dy = 0, px = x;
+    if (style === 'sub' || style === 'isub'){ dy = size*0.26; subStart = x; subW = w; x += w; }
+    else if (style === 'sup'){ dy = -size*0.38; if (subStart !== null){ px = subStart; x = subStart + Math.max(subW, w); } else x += w; subStart = null; }
+    else { subStart = null; x += w + (style === 'i' ? size*0.04 : 0); }
+    out.push({text, style, x: px, dy});
+  }
+  return {items: out, width: x};
+}
+function drawRich(parts, x, y, size, color, opts){
+  opts = opts || {};
+  const L = layoutRich(parts, size);
+  let x0 = x;
+  if (opts.align === 'left') x0 = x; else if (opts.align === 'right') x0 = x - L.width; else x0 = x - L.width/2;
+  const by = y + size*0.32 + (opts.baseline === 'top' ? size*0.55 : opts.baseline === 'bottom' ? -size*0.55 : 0);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  if (opts.halo !== false){
+    ctx.lineJoin = 'round'; ctx.strokeStyle = opts.haloColor || C.plane; ctx.lineWidth = opts.haloWidth || 3.2;
+    for (const it of L.items){ ctx.font = fontFor(it.style, size); ctx.strokeText(it.text, x0 + it.x, by + it.dy); }
+  }
+  ctx.fillStyle = color;
+  for (const it of L.items){ ctx.font = fontFor(it.style, size); ctx.fillText(it.text, x0 + it.x, by + it.dy); }
+  return L.width;
+}
+const minus = v => String(v).replace('-', '−');
+function wordParts(l, m){
+  const p = [];
+  if (l !== 0){ p.push(['T','i']); if (-l !== 1) p.push([minus(-l),'sup']); }
+  if (m !== 0){ p.push(['S','i'], ['a','isub']); if (m !== 1) p.push([minus(m),'sup']); }
+  p.push(['P','i'], ['a','isub']);
+  return p;
+}
+const Apart = j => [['A','i'], [String(j),'sub']];
+
+/* ------------------------------------------------------------------ drawing helpers */
+function traceTile(path, T, px){
+  const b = base(px).arr, s = T.s, off = T.m*G.width, len = b.length;
+  proj(s*(b[0] + off), s*b[1]); path.moveTo(PX, PY);
+  for (let i = 2; i < len; i += 2){ proj(s*(b[i] + off), s*b[i+1]); path.lineTo(PX, PY); }
+  path.closePath();
+}
+function edgePoints(T, j, px){               // projected points of edge j (A_{j+1} -> A_{j+2}) of tile T
+  const B = base(px), b = B.arr, s = T.s, off = T.m*G.width, len = b.length, pts = [];
+  for (let i = B.off[j]; i <= B.off[j+1]; i++){ const ii = (2*i) % len; proj(s*(b[ii] + off), s*b[ii+1]); pts.push(PX, PY); }
+  return pts;
+}
+function polyH(points, path){                 // polyline from H points, projected
+  const p = path || new Path2D(); let first = true;
+  for (const q of points){ proj(q[0], q[1]); if (first){ p.moveTo(PX, PY); first = false; } else p.lineTo(PX, PY); }
+  return p;
+}
+function semicirclePts(c, r, K){ const o = []; for (let i = 0; i <= K; i++){ const t = PI*i/K; o.push([c + r*Math.cos(t), r*Math.sin(t)]); } return o; }
+function verticalPts(x0, K){ const o = []; for (let i = 0; i <= K; i++) o.push([x0, Math.exp(-14 + 28*i/K)]); return o; }
+function horizontalPts(c, K){ const o = []; for (let i = 1; i < K; i++){ const t = -PI/2 + PI*i/K; o.push([(c + 1)*Math.tan(t), c]); } return o; }
+function fillLevel(l){ return C['fill' + (((l % 4) + 4) % 4)]; }
+function lineW(px){ return px < 2 ? 0 : px < 6 ? 0.35 : px < 20 ? 0.55 : px < 60 ? 0.8 : px < 160 ? 1.05 : 1.4; }   // 0: too small to outline
+function clamp01(x){ return x < 0 ? 0 : x > 1 ? 1 : x; }
+
+function hPath(){                             // closed path of the image of H on the canvas
+  const p = new Path2D();
+  if (PJ.mode === 'uhp'){ const yAxis = PJ.H - PJ.Py; p.rect(-2, -2, st.W + 4, Math.max(0, yAxis + 2)); return p; }
+  if (PJ.mode === 'disk'){ p.arc(PJ.Cx, PJ.H - PJ.Cy, PJ.R, 0, 2*PI); return p; }
+  const sc = Math.max(1, st.W/PJ.S); let first = true;
+  for (let i = 1; i < 720; i++){ const t = -PI/2 + PI*i/720; proj(sc*Math.tan(t), 0); if (first){ p.moveTo(PX, PY); first = false; } else p.lineTo(PX, PY); }
+  proj(1e12, 0); p.lineTo(PX, PY); p.closePath(); return p;
+}
+function boundaryStroke(){
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2;
+  if (PJ.mode === 'uhp'){ const y = PJ.H - PJ.Py; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(st.W, y); ctx.stroke(); return; }
+  ctx.stroke(hPath());
+}
+function arrowH(points, color, width){
+  const p = polyH(points);
+  ctx.strokeStyle = color; ctx.lineWidth = width || 2.4; ctx.lineCap = 'round'; ctx.stroke(p);
+  const a = P(points[points.length-2][0], points[points.length-2][1]);
+  const b = P(points[points.length-1][0], points[points.length-1][1]);
+  let dx = b[0]-a[0], dy = b[1]-a[1]; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+  const h = 11, w = 5.5;
+  ctx.beginPath(); ctx.moveTo(b[0] + dx*2, b[1] + dy*2);
+  ctx.lineTo(b[0] - dx*h - dy*w, b[1] - dy*h + dx*w); ctx.lineTo(b[0] - dx*h + dy*w, b[1] - dy*h - dx*w); ctx.closePath();
+  ctx.fillStyle = color; ctx.fill(); ctx.lineCap = 'butt';
+}
+function screenDir(p, t){ const e = 1e-5*p[1]; const a = P(p[0], p[1]); const b = P(p[0] + e*t[0], p[1] + e*t[1]); const L = Math.hypot(b[0]-a[0], b[1]-a[1]) || 1; return [(b[0]-a[0])/L, (b[1]-a[1])/L]; }
+function arcBetween(cx, cy, r, u, v){
+  const t1 = Math.atan2(u[1], u[0]); let d = Math.atan2(v[1], v[0]) - t1;
+  while (d > PI) d -= 2*PI; while (d < -PI) d += 2*PI;
+  return {t1, d, mid: t1 + d/2};
+}
+
+/* ------------------------------------------------------------------ reveal animation */
+function revealAlpha(T, now){
+  const R = st.reveal; if (!R) return 1;
+  const t = now - R.t0; let delay = 0, fade = 320;
+  switch (R.step){
+    case 4: if (T.l === 0 && T.m === 0) return 1; delay = 60 + Math.min(Math.abs(T.m), 14)*70 + (T.m < 0 ? 35 : 0); break;
+    case 5: if (T.l === 0) return 1; delay = T.l > 0 ? 80 : 420; fade = 420; break;
+    case 6: if (Math.abs(T.l) <= 1) return 1; delay = 80 + (T.l < 0 ? 320 : 0); fade = 420; break;
+    case 7: if (Math.abs(T.l) <= 2) return 1; delay = 40; fade = 650; break;
+    default: return 1;
+  }
+  return clamp01((t - delay)/fade);
+}
+function overlayAlpha(now, delay, fade){ const R = st.reveal; if (!R) return 1; return clamp01((now - R.t0 - delay)/(fade || 350)); }
+
+/* ------------------------------------------------------------------ main draw */
+function draw(now){
+  const W = st.W, H = st.H;
+  ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = hatch || C.outside; ctx.fillRect(0, 0, W, H);
+  const hp = hPath();
+  ctx.fillStyle = C.plane; ctx.fill(hp);
+  const step = st.step, tm = PJ.t;    // tm: 0 = half-plane, 1 = disk
+  const info = currentTiles();
+  st.tileCount = step <= 3 ? (step >= 2 ? 1 : 0) : info.list.length; st.capped = info.capped;
+
+  const vlabels = step <= 3 ? vertexLabels(step) : [];
+  st.boxes = vlabels.map(L => L.box.slice());
+  if (step >= 7){ ctx.fillStyle = C.dust; ctx.fill(hp); }
+  if (step === 1) drawGuides(tm, now);
+  if (step >= 4) drawTiles(info.list, now);
+  if (step === 2 || step === 3) drawConstruction(step, tm, now);
+  if (step === 2 || step === 3) drawBaseEdges(info.list[0]);
+  if (step === 5 || step === 8) drawColouredEdges(info.list, now);
+  if (st.hover) drawHover();
+  boundaryStroke();
+  drawAxisAndMarks(tm, step);
+  if (step === 3) drawAngles(tm, now);
+  if (step === 4) drawRowOverlay(now);
+  if (step === 5) drawGluingOverlay(info.list, now);
+  if (step >= 5 && step <= 6) drawTArrow(now);
+  if (step >= 4) drawTileLabels(info.list, now);
+  if (step <= 3) drawVertices(step, vlabels);
+  if (step === 4 || step === 5) drawBaseVertexLabels(step);
+  updateHud();
+}
+
+function drawTiles(list, now){
+  const groups = new Map();
+  for (const T of list){
+    const a = Math.round(revealAlpha(T, now)*20)/20; if (a <= 0) continue;
+    const fk = (T.l === 0 && T.m === 0) ? 'base' : 'f' + (((T.l % 4) + 4) % 4);
+    const lw = lineW(T.px*G.thin), key = fk + '|' + a + '|' + lw;
+    let g = groups.get(key);
+    if (!g){ g = {fk, a, lw, px:T.px, path: new Path2D()}; groups.set(key, g); }
+    traceTile(g.path, T, T.px);
+  }
+  for (const g of groups.values()){ ctx.globalAlpha = g.a; ctx.fillStyle = g.fk === 'base' ? C.base : C['fill' + g.fk.slice(1)]; ctx.fill(g.path); }
+  ctx.strokeStyle = C.edge;
+  for (const g of groups.values()){ if (g.lw <= 0) continue; ctx.globalAlpha = g.a*(g.lw < 0.4 ? 0.4 : g.lw < 0.6 ? 0.7 : 1); ctx.lineWidth = g.lw; ctx.stroke(g.path); }
+  ctx.globalAlpha = 1;
+}
+
+function drawGuides(tm, now){
+  const k = G.k;
+  ctx.setLineDash([5, 5]); ctx.lineWidth = 1; ctx.strokeStyle = C.muted;
+  for (const c of [1, k]){
+    if (PJ.mode === 'uhp'){ const y = PJ.H - (PJ.Py + PJ.S*c); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(st.W, y); ctx.stroke(); }   // full width at any zoom
+    else ctx.stroke(polyH(horizontalPts(c, 900)));
+  }
+  ctx.setLineDash([]);
+  // labels (hidden while the model is changing)
+  if (PJ.mode === 'morph') return;
+  for (const c of [1, k]){
+    const parts = [['Im ','r'], ['z','i'], [' = ' + (c === 1 ? '1' : String(k)), 'r']];
+    if (PJ.mode === 'uhp'){
+      const y = PJ.H - (PJ.Py + PJ.S*c), close = PJ.S*(k - 1) < 30;   // lines close together: labels go outside the pair
+      drawRich(parts, 8, (c === 1) !== close ? y - 10 : y + 12, 13, C.muted, {align:'left'});
+    }
+    else { const X = PJ.Cx + PJ.R*c/(c + 1), Yt = PJ.Cy + PJ.R/(c + 1); drawRich(parts, X, PJ.H - Yt - 11, 13, C.muted, {}); }
+  }
+}
+
+function drawConstruction(step, tm, now){
+  const {k, a, rho, width} = G;
+  const fade = overlayAlpha(now, 0, 400);
+  ctx.save(); ctx.globalAlpha = fade;
+  ctx.setLineDash([6, 5]); ctx.lineWidth = 1.1;
+  const circ = [];
+  for (let j = 0; j < k; j++) circ.push({c: (j + 0.5)*a, r: rho, col: C.red, name: [['c','i'], [String(j+1),'sub']], show: step === 2 || j === 0});
+  circ.push({c: width/2, r: k*rho, col: C.blue, name: [['c','i'], ['t','isub']], show: step === 2});
+  for (const q of circ){ if (!q.show) continue; ctx.strokeStyle = q.col; ctx.globalAlpha = fade*0.75; ctx.stroke(polyH(semicirclePts(q.c, q.r, 240))); }
+  if (step === 2){
+    ctx.strokeStyle = C.muted; ctx.globalAlpha = fade*0.85;
+    ctx.stroke(polyH(verticalPts(0, 400))); ctx.stroke(polyH(verticalPts(width, 400)));
+  }
+  ctx.setLineDash([]);
+  // centres on the real axis (half-plane only) and ideal endpoints (disk)
+  const shown = circ.filter(q => q.show);
+  if (tm < 1){
+    ctx.globalAlpha = fade*(1 - tm);
+    let lastX = -1e9;
+    const sorted = shown.slice().sort((p, q) => p.c - q.c);
+    const gapOK = sorted.length < 2 || Math.abs(PJ.S*(sorted[1].c - sorted[0].c)) > 26;
+    for (const q of sorted){
+      proj(q.c, 0); ctx.fillStyle = q.col; ctx.beginPath(); ctx.arc(PX, PY, 3.2, 0, 2*PI); ctx.fill();
+      if (gapOK || q.name[1][0] === 't' || q.name[1][0] === '1'){
+        if (PX - lastX > 22){ drawRich(q.name, PX, PY - 13, 13, q.col, {}); lastX = PX; }
+      }
+    }
+  }
+  if (tm > 0){
+    ctx.globalAlpha = fade*tm; ctx.lineWidth = 1.2;
+    const ends = [];
+    for (const q of shown){ ends.push([q.c - q.r, q.col], [q.c + q.r, q.col]); }
+    if (step === 2){ ends.push([0, C.muted], [width, C.muted]); }
+    for (const [x, col] of ends){ proj(x, 0); ctx.strokeStyle = col; ctx.fillStyle = C.plane; ctx.beginPath(); ctx.arc(PX, PY, 3.4, 0, 2*PI); ctx.fill(); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+
+function drawBaseEdges(T){
+  const n = G.n, N = Math.max(600, T.px);
+  ctx.fillStyle = C.tint;
+  const p = new Path2D(); traceTile(p, {s:1, m:0}, N); ctx.fill(p);
+  ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+  for (let j = 0; j < n; j++){
+    const pts = edgePoints({s:1, m:0}, j, N);
+    ctx.strokeStyle = j < n - 3 ? C.red : j === n - 2 ? C.blue : C.ink;
+    ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i+1]); ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+}
+
+function drawColouredEdges(list, now){
+  const n = G.n, k = G.k, step = st.step;
+  const fade = step === 5 ? overlayAlpha(now, 800, 450) : overlayAlpha(now, 0, 550);
+  if (fade <= 0) return;
+  const groups = new Map();
+  const add = (col, lw, pts) => {
+    const key = col + '|' + lw; let g = groups.get(key); if (!g){ g = {col, lw, path: new Path2D()}; groups.set(key, g); }
+    const off = lw*0.5 + 0.25, q = g.path;
+    for (let i = 0; i < pts.length; i += 2){
+      const i0 = Math.max(0, i - 2), i1 = Math.min(pts.length - 2, i + 2);
+      let dx = pts[i1] - pts[i0], dy = pts[i1+1] - pts[i0+1]; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+      const x = pts[i] + dy*off, y = pts[i+1] - dx*off;   // inward normal (dy, -dx) in pixel coordinates
+      if (i === 0) q.moveTo(x, y); else q.lineTo(x, y);
+    }
+  };
+  for (const T of list){
+    const eff = T.px*G.thin;
+    if (eff < 7) continue;
+    if (step === 5 && revealAlpha(T, now) < 1) continue;
+    const lw = Math.round(Math.max(0.8, Math.min(2.6, eff/45))*5)/5;
+    const N = T.px;
+    const red = step === 8 || T.l >= 0, blue = step === 8 || T.l <= 0;
+    if (red) for (let j = 0; j < k; j++) add(C.red, lw, edgePoints(T, j, N));
+    if (blue) add(C.blue, lw, edgePoints(T, n - 2, N));
+  }
+  ctx.globalAlpha = fade; ctx.lineJoin = 'round';
+  for (const g of groups.values()){ ctx.strokeStyle = g.col; ctx.lineWidth = g.lw; ctx.stroke(g.path); }
+  ctx.globalAlpha = 1;
+}
+
+function drawHover(){
+  const T = {l: st.hover.l, m: st.hover.m, s: Math.pow(G.k, st.hover.l)};
+  let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+  for (let j = 0; j < G.n; j++){ const v = tileVertex(T.l, T.m, j); proj(v[0], v[1]); minx = Math.min(minx, PX); maxx = Math.max(maxx, PX); miny = Math.min(miny, PY); maxy = Math.max(maxy, PY); }
+  const px = Math.max(maxx - minx, maxy - miny);
+  const p = new Path2D(); traceTile(p, T, Math.max(72, px));
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = C.plane; ctx.lineWidth = 4.5; ctx.stroke(p);
+  ctx.strokeStyle = C.amber; ctx.lineWidth = 2.4; ctx.stroke(p);
+}
+
+function niceStep(raw){ const p = Math.pow(10, Math.floor(Math.log10(raw))); for (const m of [1, 2, 5, 10]) if (m*p >= raw) return m*p; return 10*p; }
+function drawAxisAndMarks(tm, step){
+  ctx.save();
+  if (tm < 1){
+    ctx.globalAlpha = 1 - tm;
+    const yA = PJ.H - PJ.Py;
+    if (PJ.mode === 'uhp' && yA > 0 && yA < st.H){
+      const stp = niceStep(70/PJ.S), x0 = -PJ.Px/PJ.S, x1 = (st.W - PJ.Px)/PJ.S;
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.fillStyle = C.muted; ctx.font = '11px ' + FMONO; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      const dec = Math.max(0, -Math.floor(Math.log10(stp) + 1e-9));
+      for (let i = Math.ceil(x0/stp); i <= Math.floor(x1/stp); i++){
+        const x = PJ.Px + PJ.S*i*stp; if (x > st.W - 26) continue;
+        ctx.beginPath(); ctx.moveTo(x, yA); ctx.lineTo(x, yA + 4); ctx.stroke();
+        if (yA + 18 < st.H) ctx.fillText(minus((i*stp).toFixed(dec)), x, yA + 6);
+      }
+      drawRich([['ℝ','r']], st.W - 14, yA - 11, 16, C.ink, {});
+    }
+  }
+  if (tm > 0){
+    ctx.globalAlpha = tm;
+    const d = diskGeom();
+    if (PJ.mode === 'disk'){
+      ctx.fillStyle = C.ink;
+      ctx.beginPath(); ctx.arc(d.Cx + d.R, PJ.H - d.Cy, 3, 0, 2*PI); ctx.fill();
+      ctx.beginPath(); ctx.arc(d.Cx - d.R, PJ.H - d.Cy, 3, 0, 2*PI); ctx.fill();
+      const narrow = st.W < 520;
+      drawRich([['∞','r']], d.Cx + d.R + 5, PJ.H - d.Cy, narrow ? 14 : 17, C.ink, {align:'left'});
+      drawRich([['0','r']], d.Cx - d.R - 5, PJ.H - d.Cy, narrow ? 13 : 15, C.ink, {align:'right'});
+    }
+  }
+  ctx.restore();
+}
+
+// label boxes already drawn this frame: a label that would overlap one of them is skipped
+function boxFree(boxes, b){ for (const q of boxes) if (b[0] < q[2] && q[0] < b[2] && b[1] < q[3] && q[1] < b[3]) return false; boxes.push(b); return true; }
+// vertex labels are placed first, so the degree labels of step 3 can keep clear of them
+function vertexLabels(step){
+  const n = G.n, V = G.V, pts = V.map(v => P(v[0], v[1]));
+  const cx = pts.reduce((s, p) => s + p[0], 0)/n, cy = pts.reduce((s, p) => s + p[1], 0)/n;
+  let gap = 1e9; for (let j = 0; j < n - 3; j++) gap = Math.min(gap, Math.hypot(pts[j+1][0]-pts[j][0], pts[j+1][1]-pts[j][1]));
+  const showCoords = step === 1 && gap > 92;
+  const size = st.W < 520 ? 14 : 16;
+  // priority: the corners first, then the middle bottom vertices
+  const order = [0, n - 1, n - 2, n - 3]; for (let j = 1; j < n - 3; j++) order.push(j);
+  const boxes = [], out = [];
+  for (const j of order){
+    const [x, y] = pts[j];
+    const middle = j > 0 && j < n - 3;
+    if (middle && gap < 26) continue;
+    let dx = x - cx, dy = y - cy; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    if (step === 1 && PJ.mode === 'uhp'){ dx = 0; dy = j < n - 2 ? 1 : -1; }   // straight below / above the line
+    const off = 17;
+    let lx = x + dx*off; const ly = y + dy*off;
+    const parts = Apart(j + 1).slice();
+    if (showCoords){ const t = ' = ' + cplxText(V[j][0], V[j][1]); if (t.endsWith('i')) parts.push([t.slice(0, -1), 'r'], ['i', 'i']); else parts.push([t, 'r']); }
+    const align = dx > 0.35 ? 'left' : dx < -0.35 ? 'right' : 'center';
+    const w = layoutRich(parts, size).width;
+    let left = align === 'left' ? lx : align === 'right' ? lx - w : lx - w/2;
+    if (left < 6){ lx += 6 - left; left = 6; } else if (left + w > st.W - 6){ lx -= left + w - (st.W - 6); left = st.W - 6 - w; }
+    const box = [left - 2, ly - 0.7*size, left + w + 2, ly + 0.7*size];
+    if (!boxFree(boxes, box)) continue;
+    out.push({parts, lx, ly, size, align, box});
+  }
+  return out;
+}
+function drawVertices(step, labels){
+  for (const v of G.V){ proj(v[0], v[1]); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(PX, PY, step === 1 ? 4 : 3.3, 0, 2*PI); ctx.fill(); }
+  for (const L of labels) drawRich(L.parts, L.lx, L.ly, L.size, C.ink, {align: L.align});
+}
+
+function drawAngles(tm, now){
+  const n = G.n, V = G.V;
+  const fade = overlayAlpha(now, 0, 400);
+  ctx.save(); ctx.globalAlpha = fade;
+  const pts = V.map(v => P(v[0], v[1]));
+  let gap = 1e9; for (let j = 0; j < n; j++){ const q = pts[(j+1)%n]; gap = Math.min(gap, Math.hypot(q[0]-pts[j][0], q[1]-pts[j][1])); }
+  const r = Math.max(9, Math.min(24, gap*0.28));
+  const size = st.W < 520 ? 11.5 : 13;
+  for (let j = 0; j < n; j++){
+    const p = V[j], u = screenDir(p, tangentH(p, V[(j-1+n)%n])), v = screenDir(p, tangentH(p, V[(j+1)%n]));
+    const [x, y] = pts[j], A = arcBetween(x, y, r, u, v);
+    ctx.fillStyle = C.amber; ctx.globalAlpha = fade*0.28;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, A.t1, A.t1 + A.d, A.d < 0); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = fade; ctx.strokeStyle = C.amber; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(x, y, r, A.t1, A.t1 + A.d, A.d < 0); ctx.stroke();
+    const pv = pts[(j-1+n)%n], nv = pts[(j+1)%n];
+    const local = Math.min(Math.hypot(pv[0]-x, pv[1]-y), Math.hypot(nv[0]-x, nv[1]-y));
+    if (local < 48) continue;
+    const lr = r + (local < 80 ? 13 : 20);
+    const dl = [[(G.ang[j]*DEG).toFixed(2) + '°', 'r']], dw = layoutRich(dl, size).width, ldx = x + Math.cos(A.mid)*lr, ldy = y + Math.sin(A.mid)*lr;
+    if (!boxFree(st.boxes, [ldx - dw/2 - 1, ldy - 0.6*size, ldx + dw/2 + 1, ldy + 0.6*size])) continue;
+    drawRich(dl, ldx, ldy, size, C.ink, {});
+  }
+  // tangent construction at A_1 = i
+  const A1 = V[0], tA = tangentH(A1, V[1]), tV = [0, 1];
+  const [x, y] = pts[0];
+  const len = Math.max(36, Math.min(90, gap*0.6));
+  const d1 = screenDir(A1, tA), d2 = screenDir(A1, tV);
+  ctx.globalAlpha = fade;
+  for (const [d, lab] of [[d1, [['(1, ','r'], ['a','i'], ['/2)','r']]], [d2, [['(0, 1)','r']]]]){
+    const ex = x + d[0]*len, ey = y + d[1]*len;
+    ctx.strokeStyle = C.accent; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.fillStyle = C.accent; ctx.beginPath(); ctx.moveTo(ex + d[0]*2, ey + d[1]*2);
+    ctx.lineTo(ex - d[0]*9 - d[1]*4.5, ey - d[1]*9 + d[0]*4.5); ctx.lineTo(ex - d[0]*9 + d[1]*4.5, ey - d[1]*9 - d[0]*4.5); ctx.fill();
+    if (len > 44){
+      if (d === d1) drawRich(lab, ex + d[0]*10, ey + d[1]*10 - 8, 12.5, C.accent, {align: 'center'});
+      else {   // beside the tip of (0, 1), on the side away from (1, a/2)
+        let px = -d[1], py = d[0]; if (px*d1[0] + py*d1[1] > 0){ px = -px; py = -py; }
+        drawRich(lab, ex + d[0]*4 + px*8, ey + d[1]*4 + py*8, 12.5, C.accent, {align: px > 0.4 ? 'left' : px < -0.4 ? 'right' : 'center'});
+      }
+    }
+  }
+  // the radius from the centre a/2 to A_1 (Euclidean construction, half-plane only)
+  if (tm < 1){
+    ctx.globalAlpha = fade*(1 - tm);
+    const c = P(G.a/2, 0);
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = C.red; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]);
+    let rx = c[0] - x, ry = c[1] - y; const L = Math.hypot(rx, ry) || 1; rx /= L; ry /= L;
+    const s = 8; ctx.strokeStyle = C.ink; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x + rx*s, y + ry*s); ctx.lineTo(x + rx*s + d1[0]*s, y + ry*s + d1[1]*s); ctx.lineTo(x + d1[0]*s, y + d1[1]*s); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawRowOverlay(now){
+  const {k, a, width} = G, y0 = 1 + 0.62*(k - 1);
+  const fade = overlayAlpha(now, 150, 400); if (fade <= 0) return;
+  ctx.save(); ctx.globalAlpha = fade;
+  const pts = []; for (let i = 0; i <= 60; i++) pts.push([0.15*width + width*i/60, y0]);
+  const a0 = P(pts[0][0], pts[0][1]), a1 = P(pts[60][0], pts[60][1]);
+  if (Math.hypot(a1[0]-a0[0], a1[1]-a0[1]) > 26){
+    arrowH(pts, C.amber, 2.6);
+    const mid = P(0.65*width, y0);
+    drawRich([['S','i'], ['a','isub']], mid[0], mid[1] - 13, 16, C.on_base, {halo: false});
+  }
+  ctx.restore();
+}
+
+function drawTArrow(now){
+  const {k, width} = G;
+  const fade = overlayAlpha(now, st.step === 5 ? 250 : 0, 400); if (fade <= 0) return;
+  const p = [0.8*width, 1 + 0.5*(k - 1)], q = [p[0]/k, p[1]/k];
+  const a0 = P(p[0], p[1]), a1 = P(q[0], q[1]);
+  if (Math.hypot(a1[0]-a0[0], a1[1]-a0[1]) < 30) return;
+  ctx.save(); ctx.globalAlpha = fade;
+  const pts = []; for (let i = 0; i <= 40; i++){ const u = i/40, s = 1 - u + u/k; pts.push([p[0]*s, p[1]*s]); }
+  arrowH(pts, C.amber, 2.6);
+  // label beside the arrow, inside P_a and clear of the P_a label at the centroid of its vertices
+  let dx = a1[0] - a0[0], dy = a1[1] - a0[1]; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+  let gx = 0, gy = 0; for (const v of G.V){ proj(v[0], v[1]); gx += PX/G.n; gy += PY/G.n; }
+  const tile = new Path2D(); traceTile(tile, {s: 1, m: 0}, 120);
+  let best = null;
+  for (const t of [0.12, 0.3, 0.05]) for (const sg of [1, -1]){
+    const c = P(p[0]*(1 - t*(1 - 1/k)), p[1]*(1 - t*(1 - 1/k))), x = c[0] - sg*dy*13, y = c[1] + sg*dx*13;
+    if (!ctx.isPointInPath(tile, x*st.dpr, y*st.dpr)) continue;
+    const d = Math.hypot(x - gx, y - gy);
+    if (!best || (best.d < 26 && d > best.d)) best = {x, y, d};
+  }
+  if (best) drawRich([['T','i']], best.x, best.y, 16, C.on_base, {halo: false});
+  else drawRich([['T','i']], a0[0] - dy*13, a0[1] + dx*13, 16, C.ink, {});
+  ctx.restore();
+}
+
+function drawGluingOverlay(list, now){
+  // the angles that meet at A_1 = i and at A_2 = a + i
+  const fade = overlayAlpha(now, 900, 450); if (fade <= 0) return;
+  const n = G.n;
+  const groups = [
+    [[0, 0, 0], [0, -1, n - 3], [-1, 0, n - 1], [-1, -1, n - 2]],
+    [[0, 0, 1], [-1, 0, n - 2], [-1, 1, n - 1]]
+  ];
+  const lowSize = Math.pow(G.k, -1)*G.diag;
+  const pA = P(G.V[0][0], G.V[0][1]), pB = P(G.V[0][0], G.V[0][1] - 0.5*(1 - 1/G.k));
+  const r = Math.max(7, Math.min(24, 0.4*Math.hypot(pB[0]-pA[0], pB[1]-pA[1])));
+  if (r < 8) return;
+  ctx.save();
+  for (const grp of groups){
+    grp.forEach(([l, m, j], idx) => {
+      const v = tileVertex(l, m, j), pr = tileVertex(l, m, j - 1), nx = tileVertex(l, m, j + 1);
+      const u = screenDir(v, tangentH(v, pr)), w = screenDir(v, tangentH(v, nx));
+      const [x, y] = P(v[0], v[1]); const A = arcBetween(x, y, r, u, w);
+      ctx.globalAlpha = fade*0.55; ctx.fillStyle = idx % 2 ? C.accent : C.amber;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, A.t1, A.t1 + A.d, A.d < 0); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = fade; ctx.strokeStyle = C.plane; ctx.lineWidth = 1; ctx.stroke();
+    });
+  }
+  ctx.restore();
+}
+
+function drawTileLabels(list, now){
+  const step = st.step;
+  const size = st.W < 520 ? 13 : 15;
+  for (const T of list){
+    if (revealAlpha(T, now) < 0.6) continue;
+    let parts;
+    if (step === 4 || step === 5){ parts = wordParts(T.l, T.m); }
+    else if (step === 6){ if (T.m !== 0) continue; parts = T.l === 0 ? [['P','i'], ['a','isub']] : [['l','i'], [' = ' + minus(T.l), 'r']]; }
+    else { if (T.l !== 0 || T.m !== 0) continue; parts = [['P','i'], ['a','isub']]; }
+    if (T.px < 40) continue;
+    let sx = 0, sy = 0, minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+    for (let j = 0; j < G.n; j++){ const v = tileVertex(T.l, T.m, j); proj(v[0], v[1]); sx += PX; sy += PY; minx = Math.min(minx, PX); maxx = Math.max(maxx, PX); miny = Math.min(miny, PY); maxy = Math.max(maxy, PY); }
+    let cx = sx/G.n, cy = sy/G.n;
+    if (cx < -50 || cx > st.W + 50 || cy < -20 || cy > st.H + 20) continue;
+    const w = layoutRich(parts, size).width;
+    if (maxx - minx < w + 10 || maxy - miny < size + 8) continue;
+    if (step === 4 && T.l === 0 && T.m === 0){ cy = cy + (maxy - cy)*0.35; }
+    const tp = new Path2D(); traceTile(tp, T, Math.max(36, T.px));
+    const hw = w/2 + 3, hh = size*0.6, d = st.dpr;
+    const fits = [[cx-hw, cy-hh], [cx+hw, cy-hh], [cx-hw, cy+hh], [cx+hw, cy+hh], [cx, cy]].every(q => ctx.isPointInPath(tp, q[0]*d, q[1]*d));
+    if (!fits) continue;
+    const base = T.l === 0 && T.m === 0;
+    drawRich(parts, cx, cy, size, base ? C.on_base : C.ink, {halo: false});
+  }
+}
+
+function drawBaseVertexLabels(step){
+  const n = G.n, V = G.V, pts = V.map(v => P(v[0], v[1]));
+  let gap = 1e9; for (let j = 0; j < n - 3; j++) gap = Math.min(gap, Math.hypot(pts[j+1][0]-pts[j][0], pts[j+1][1]-pts[j][1]));
+  if (gap < 30) return;
+  const cx = pts.reduce((s, p) => s + p[0], 0)/n, cy = pts.reduce((s, p) => s + p[1], 0)/n;
+  const size = st.W < 520 ? 12 : 13.5, boxes = [];
+  const order = [0, n - 1, n - 2, n - 3]; for (let j = 1; j < n - 3; j++) order.push(j);
+  for (const j of order){
+    const [x, y] = pts[j]; let dx = x - cx, dy = y - cy; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    if (step === 5 && j < n - 2) continue;   // bottom corners are marked by the shaded angles instead
+    const lx = x + dx*14, ly = y + dy*14, w = layoutRich(Apart(j + 1), size).width;
+    if (!boxFree(boxes, [lx - w/2 - 2, ly - 0.7*size, lx + w/2 + 2, ly + 0.7*size])) continue;
+    drawRich(Apart(j + 1), lx, ly, size, C.ink, {align: 'center'});
+  }
+}
+
+/* ------------------------------------------------------------------ HUD, legend, notes, numbers */
+function updateHud(){
+  const tiles = st.tileCount;
+  const what = st.step <= 1 ? 'Vertices only' : st.step <= 3 ? 'One tile' : tiles.toLocaleString('en-US') + ' tiles' + (st.capped ? ' (detail capped)' : '');
+  const touch = mqCoarse.matches;
+  let how;
+  if (st.morph) how = 'switching model';
+  else if (st.model === 'uhp') how = touch ? 'drag to pan, pinch to zoom' : 'drag to pan, scroll to zoom';
+  else how = touch ? 'tap a tile for (l, m)' : 'hover a tile for (l, m)';
+  hudEl.textContent = what + ' · ' + how;
+  resetBtn.hidden = !(st.model === 'uhp' && st.userMoved && !st.morph);
+}
+function setLegend(){
+  const s = st.step; let html = '';
+  const red = '<span style="color:var(--red)"><i class="ln"></i><span style="color:var(--ink)">bottom edges</span></span>';
+  const blue = '<span style="color:var(--blue)"><i class="ln"></i><span style="color:var(--ink)">top edge</span></span>';
+  if (s === 1) html = '<span style="color:var(--muted)"><i class="dash"></i><span style="color:var(--ink)">horizontal lines (horocycles in the disk)</span></span>';
+  else if (s === 2) html = red + blue + '<span style="color:var(--muted)"><i class="dash"></i><span style="color:var(--ink)">full geodesics</span></span>';
+  else if (s === 3) html = '<span style="color:var(--amber)"><i class="sw" style="background:var(--amber);opacity:.6"></i><span style="color:var(--ink)">interior angle</span></span><span style="color:var(--accent)"><i class="ln"></i><span style="color:var(--ink)">tangent vectors at <span class="m"><i>A</i><sub>1</sub></span></span></span>';
+  else if (s === 5) html = '<span style="color:var(--red)"><i class="ln"></i><span style="color:var(--ink)">red: bottom edge</span></span><span style="color:var(--blue)"><i class="ln"></i><span style="color:var(--ink)">blue: top edge</span></span><span><i class="sw" style="background:var(--amber)"></i><i class="sw" style="background:var(--accent)"></i>angles meeting at a vertex</span>';
+  else if (s === 6 || s === 7) html = '<span><i class="sw" style="background:var(--fill0)"></i><i class="sw" style="background:var(--fill1)"></i><i class="sw" style="background:var(--fill2)"></i><i class="sw" style="background:var(--fill3)"></i>level <span class="m"><i>l</i></span> mod 4</span><span><i class="sw" style="background:var(--base)"></i><span class="m"><i>P</i><sub><i>a</i></sub></span></span>';
+  else if (s === 8) html = '<span style="color:var(--red)"><i class="ln"></i><span style="color:var(--ink)">red: ' + G.k + ' bottom edges per tile</span></span><span style="color:var(--blue)"><i class="ln"></i><span style="color:var(--ink)">blue: 1 top edge per tile</span></span>';
+  legendEl.innerHTML = html; legendEl.hidden = !html;
+}
+
+const ff = (x, d) => minus(x.toFixed(d));
+function trim(x, d){ let s = x.toFixed(d); if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, ''); if (s === '-0') s = '0'; return minus(s); }
+function cplxText(x, y, d){
+  d = d || 4; const tol = 0.5*Math.pow(10, -d);
+  const re = Math.abs(x) < tol ? 0 : x, im = Math.abs(y) < tol ? 0 : y;
+  const is = trim(Math.abs(im), d), ip = is === '1' ? 'i' : is + 'i';
+  if (im === 0) return trim(re, d);
+  if (re === 0) return (im < 0 ? '−' : '') + ip;
+  return trim(re, d) + (im < 0 ? ' − ' : ' + ') + ip;
+}
+const cplxH = (x, y, d) => cplxText(x, y, d).replace(/i$/, '<i>i</i>');
+const M = s => '<span class="m">' + s + '</span>';
+const Pa = '<i>P</i><sub><i>a</i></sub>', Sa = '<i>S</i><sub><i>a</i></sub>';
+const Ai = j => '<i>A</i><sub>' + j + '</sub>';
+const it = s => '<i>' + s + '</i>';
+const deg = x => (x*DEG).toFixed(2) + '°';
+function cay(x, y){ const dx = x, dy = y + 1, d = dx*dx + dy*dy; return [(x*dx + (y-1)*dy)/d, ((y-1)*dx - x*dy)/d]; }
+function ln(lhs, val, note){ return '<div class="ln">' + M(lhs) + (val != null ? '<span class="v">' + val + '</span>' : '') + (note ? '<span class="note">' + note + '</span>' : '') + '</div>'; }
+function angList(from, to){ if (from === to) return '∠' + Ai(from); if (to === from + 1) return '∠' + Ai(from) + ' = ∠' + Ai(to); return '∠' + Ai(from) + ' = … = ∠' + Ai(to); }
+function gText(l, m){
+  const k = G.k, c = m*G.width, sc = Math.pow(k, l);
+  const inner = m === 0 ? '<i>z</i>' : '<i>z</i> ' + (c < 0 ? '− ' : '+ ') + trim(Math.abs(c), 4);
+  if (l === 0) return inner;
+  if (l > 0) return trim(sc, 4) + (m === 0 ? inner : '(' + inner + ')');
+  return (m === 0 ? inner : '(' + inner + ')') + '/' + trim(1/sc, 4);
+}
+function wordH(l, m){
+  let s = '';
+  if (l !== 0) s += '<i>T</i>' + (-l !== 1 ? '<sup>' + minus(-l) + '</sup>' : '');
+  if (m !== 0) s += Sa + (m !== 1 ? '<sup>' + minus(m) + '</sup>' : '');
+  return s + Pa;
+}
+
+function notesHTML(){
+  const {n, k, a, rho, delta, V, width} = G;
+  const s = st.step, disk = st.model === 'disk';
+  const head = '<p class="eyebrow">Step ' + s + ' of 8 · ' + (disk ? 'Poincaré disk' : 'upper half-plane') + '</p><h2>' + titleH(s) + '</h2>';
+  let b = '';
+  if (s === 1){
+    b += '<p>Work in the upper half-plane ' + M('ℍ = {<i>z</i> : Im <i>z</i> &gt; 0}') + '. The polygon ' + M(Pa) + ' has ' + M('<i>n</i> = ' + n) + ' vertices, all given explicitly. Write ' + M('<i>k</i> = <i>n</i> − 3 = ' + k) + '.</p>';
+    b += '<div class="calc">' + ln(Ai('<i>j</i>') + ' = (<i>j</i> − 1)<i>a</i> + <i>i</i>', null, '1 ≤ <i>j</i> ≤ <i>n</i> − 2') + ln(Ai('<i>n</i>−1') + ' = <i>ka</i> + <i>ki</i>') + ln(Ai('<i>n</i>') + ' = <i>ki</i>') + '</div>';
+    b += '<p>For ' + M('<i>a</i> = ' + a.toFixed(2)) + ':</p><div class="calc">';
+    V.forEach((v, j) => { b += ln(Ai(j + 1) + ' = ' + cplxH(v[0], v[1])); });
+    b += '</div>';
+    b += '<p>The ' + (n - 2) + ' bottom vertices lie on the line ' + M('Im <i>z</i> = 1') + ', spaced ' + M('<i>a</i>') + ' apart. The top two lie on ' + M('Im <i>z</i> = ' + k) + ', directly above ' + M(Ai(1)) + ' and ' + M(Ai(n - 2)) + '.</p>';
+    b += disk ? '<p>Under the Cayley map ' + M('<i>w</i> = (<i>z</i> − <i>i</i>)/(<i>z</i> + <i>i</i>)') + ' the point ' + M('<i>i</i>') + ' goes to the centre and ' + M('∞') + ' to ' + M('<i>w</i> = 1') + '. The line ' + M('Im <i>z</i> = <i>c</i>') + ' becomes the horocycle with centre ' + M('<i>c</i>/(<i>c</i> + 1)') + ' and radius ' + M('1/(<i>c</i> + 1)') + ', tangent to the unit circle at 1.</p>'
+              : '<p>Switch to the disk to see these lines become horocycles, circles tangent to the boundary at the image of ' + M('∞') + '.</p>';
+  }
+  if (s === 2){
+    b += '<p>Geodesics in ' + M('ℍ') + ' are vertical lines and semicircles centred on the real axis. For ' + M('<i>p</i>, <i>q</i>') + ' with ' + M('Re <i>p</i> ≠ Re <i>q</i>') + ':</p>';
+    b += '<div class="calc">' + ln('<i>c</i> = (|<i>q</i>|² − |<i>p</i>|²) / (2(Re <i>q</i> − Re <i>p</i>)),&nbsp;&nbsp; <i>r</i> = |<i>p</i> − <i>c</i>|') +
+         ln('e.g. ' + Ai(1) + Ai(2) + ': <i>c</i> = ((<i>a</i>² + 1) − 1)/(2<i>a</i>) = <i>a</i>/2,') + ln('<i>r</i> = |<i>i</i> − <i>a</i>/2| = √(1 + <i>a</i>²/4)') + '</div>';
+    b += '<div class="tw"><table><thead><tr><th>Edge</th><th>Geodesic</th><th class="r">Centre</th><th class="r">Radius</th></tr></thead><tbody>';
+    for (let j = 1; j <= k; j++) b += '<tr><td>' + M(Ai(j) + Ai(j + 1)) + '</td><td>semicircle</td><td class="r num">' + trim((j - 0.5)*a, 4) + '</td><td class="r num">' + rho.toFixed(4) + '</td></tr>';
+    b += '<tr><td>' + M(Ai(n - 2) + Ai(n - 1)) + '</td><td>vertical</td><td class="r">' + M('Re <i>z</i> = ' + trim(width, 4)) + '</td><td class="r">—</td></tr>';
+    b += '<tr><td>' + M(Ai(n - 1) + Ai(n)) + '</td><td>semicircle</td><td class="r num">' + trim(width/2, 4) + '</td><td class="r num">' + (k*rho).toFixed(4) + '</td></tr>';
+    b += '<tr><td>' + M(Ai(n) + Ai(1)) + '</td><td>vertical</td><td class="r">' + M('Re <i>z</i> = 0') + '</td><td class="r">—</td></tr>';
+    b += '</tbody></table></div>';
+    b += '<p>Bottom centres: ' + M('<i>c</i><sub><i>j</i></sub> = (<i>j</i> − ½)<i>a</i>') + ', radius ' + M('√(1 + <i>a</i>²/4)') + '. Top: ' + M('<i>c</i><sub>t</sub> = <i>ka</i>/2') + ', radius ' + M('<i>k</i>√(1 + <i>a</i>²/4)') + '. The bottom edges bulge up into the tile and the top edge bulges up away from it.</p>';
+    b += '<div class="calc">' + ln('<i>x</i> = arccosh(1 + <i>a</i>²/2)', G.x.toFixed(4), 'bottom and top edges') + ln('<i>y</i> = log(<i>n</i> − 3)', G.y.toFixed(4), 'vertical edges') + '</div>';
+    b += '<p class="small muted">Lengths from ' + M('<i>d</i>(<i>z</i>,<i>w</i>) = arccosh(1 + |<i>z</i> − <i>w</i>|²/(2 Im <i>z</i> Im <i>w</i>))') + '. The top edge is ' + M('<i>T</i><sup>−1</sup>(' + Ai(1) + Ai(2) + ')') + ', so it has the same length as a bottom edge.</p>';
+    if (disk) b += '<p>In the disk every semicircle becomes an arc meeting the unit circle at right angles (hollow dots mark its ends); both vertical sides run to ' + M('<i>w</i> = 1') + ', the image of ' + M('∞') + '. The two edges at ' + M(Ai(1)) + ' are straight diameters, because ' + M(Ai(1) + ' = <i>i</i>') + ' goes to the centre.</p>';
+  }
+  if (s === 3){
+    b += '<p>The tangent to a circle with centre ' + M('<i>c</i>') + ' at ' + M('<i>p</i>') + ' is perpendicular to ' + M('<i>p</i> − <i>c</i>') + '. Both models are conformal, so each angle can be read off from tangent vectors.</p>';
+    b += '<p>At ' + M(Ai(1) + ' = <i>i</i>') + ', the arc to ' + M(Ai(2)) + ' has centre ' + M('<i>a</i>/2') + ', so it leaves along ' + M('(1, <i>a</i>/2)') + ', perpendicular to ' + M('<i>i</i> − <i>a</i>/2') + '. The side to ' + M(Ai(n)) + ' leaves along ' + M('(0, 1)') + '.</p>';
+    b += '<div class="calc">' + ln('cos∠' + Ai(1) + ' = (<i>a</i>/2)/√(1 + <i>a</i>²/4) = sin <i>δ</i>') + ln('<i>δ</i> = arctan(<i>a</i>/2)', delta.toFixed(4) + ' rad = ' + deg(delta)) + '</div>';
+    b += '<div class="calc">' + ln('∠' + Ai(1) + ' = ∠' + Ai(n - 2) + ' = π/2 − <i>δ</i>', deg(PI/2 - delta)) +
+         ln(angList(2, n - 3) + ' = π − 2<i>δ</i>', deg(PI - 2*delta)) +
+         ln('∠' + Ai(n - 1) + ' = ∠' + Ai(n) + ' = π/2 + <i>δ</i>', deg(PI/2 + delta)) + '</div>';
+    b += '<p>Gauss–Bonnet for a geodesic <i>n</i>-gon:</p><div class="calc">' + ln('area = (<i>n</i> − 2)π − Σ angles = 2(<i>n</i> − 4)<i>δ</i>', G.area.toFixed(4)) + '</div>';
+    b += '<p class="small muted">Each angle above is also measured numerically from the tangent vectors; ' + (maxAngErr() < 1e-14 ? 'they agree with the formulas to within 10<sup>−14</sup> rad' : 'the largest difference from the formulas is ' + maxAngErr().toExponential(1).replace('-', '−') + ' rad') + '.</p>';
+  }
+  if (s === 4){
+    b += '<p>' + M(Sa + '(<i>z</i>) = <i>z</i> + <i>ka</i>') + ' translates the plane to the right by one tile width, ' + M('<i>ka</i> = ' + trim(width, 4)) + '. It is an isometry of ' + M('ℍ') + '.</p>';
+    b += '<div class="calc">' + ln(Sa + '(' + Ai(n) + ') = <i>ki</i> + <i>ka</i> = ' + Ai(n - 1), '= ' + cplxText(width, k)) + ln(Sa + '(' + Ai(1) + ') = <i>i</i> + <i>ka</i> = ' + Ai(n - 2), '= ' + cplxText(width, 1)) + '</div>';
+    b += '<p>So the left side of ' + M(Sa + Pa) + ' is exactly the right side ' + M(Ai(n - 2) + Ai(n - 1)) + ' of ' + M(Pa) + '. The copies ' + M(Sa + '<sup><i>m</i></sup>' + Pa) + ', ' + M('<i>m</i> ∈ ℤ') + ', fit side by side into one infinite row; ' + M(Sa) + ' maps the row to itself.</p>';
+    b += disk ? '<p>In the disk ' + M(Sa) + ' is parabolic: it fixes ' + M('<i>w</i> = 1') + ' (the image of ' + M('∞') + ') and slides every tile along a horocycle towards it, so the row piles up at ' + M('<i>w</i> = 1') + ' from both sides.</p>'
+              : '<p>In ' + M('ℍ') + ' the map ' + M(Sa) + ' is also a Euclidean translation, so the copies even look identical. In the disk they shrink towards ' + M('<i>w</i> = 1') + ', yet each still has the same side lengths and angles as ' + M(Pa) + '.</p>';
+  }
+  if (s === 5){
+    b += '<p>' + M('<i>T</i>(<i>z</i>) = <i>z</i>/<i>k</i>') + ' is a dilation towards 0, again an isometry. The tiles are</p>';
+    b += '<div class="calc">' + ln('<i>g</i><sub><i>l</i>,<i>m</i></sub>(' + Pa + ') = <i>T</i><sup>−<i>l</i></sup>' + Sa + '<sup><i>m</i></sup>' + Pa + ',&nbsp;&nbsp; <i>g</i><sub><i>l</i>,<i>m</i></sub>(<i>z</i>) = <i>k</i><sup><i>l</i></sup>(<i>z</i> + <i>mka</i>)') + '</div>';
+    b += '<p class="small muted">The scan is garbled at the formula for ' + M('<i>T</i>') + '; ' + M('<i>T</i>(<i>z</i>) = <i>z</i>/(<i>n</i> − 3)') + ' is our reading. With ' + M('<i>T</i>(<i>z</i>) = (<i>n</i> − 3)<i>z</i>') + ' the semigroup element ' + M(Sa + '<i>T</i>') + ' would give overlapping tiles.</p>';
+    b += '<p>' + M('<i>T</i><sup>−1</sup>' + Pa + ' = ' + k + Pa) + ' has vertices ' + V.map(v => M(cplxH(k*v[0], k*v[1]))).join(', ') + '. Its ' + k + ' bottom edges are, from left to right, the top edges of ' + M(Pa) + (k > 2 ? ', ' + M(Sa + Pa) + ', …, ' + M(Sa + '<sup>' + (k - 1) + '</sup>' + Pa) : ' and ' + M(Sa + Pa)) + '.</p>';
+    b += '<p>In general write ' + M('<i>m</i> = <i>m</i>′<i>k</i> + (<i>j</i> − 1)') + ' with ' + M('1 ≤ <i>j</i> ≤ <i>k</i>') + ':</p>';
+    b += '<div class="calc">' + ln('<i>g</i><sub><i>l</i>,<i>m</i></sub>(' + Ai('<i>n</i>') + ') = <i>k</i><sup><i>l</i>+1</sup>(<i>i</i> + <i>ma</i>) = <i>g</i><sub><i>l</i>+1,<i>m</i>′</sub>(' + Ai('<i>j</i>') + ')') +
+         ln('<i>g</i><sub><i>l</i>,<i>m</i></sub>(' + Ai('<i>n</i>−1') + ') = <i>k</i><sup><i>l</i>+1</sup>(<i>a</i> + <i>i</i> + <i>ma</i>) = <i>g</i><sub><i>l</i>+1,<i>m</i>′</sub>(' + Ai('<i>j</i>+1') + ')') + '</div>';
+    b += '<p>The blue top edge of every tile is the <i>j</i>-th red bottom edge of the tile above, so each tile sits on exactly ' + M('<i>k</i> = ' + k) + ' tiles.</p>';
+    b += '<p>Angle sums at the shaded vertices:</p><div class="calc">' +
+         ln('at ' + Ai(2) + ' = ' + cplxH(a, 1) + ':&nbsp; (π − 2<i>δ</i>) + 2(π/2 + <i>δ</i>) = 2π', null, M(Pa) + ', ' + M('<i>T</i>' + Pa) + ', ' + M('<i>T</i>' + Sa + Pa)) +
+         ln('at ' + Ai(1) + ' = <i>i</i>:&nbsp; 2(π/2 − <i>δ</i>) + 2(π/2 + <i>δ</i>) = 2π', null, M(Pa) + ', ' + M(Sa + '<sup>−1</sup>' + Pa) + ', ' + M('<i>T</i>' + Pa) + ', ' + M('<i>T</i>' + Sa + '<sup>−1</sup>' + Pa)) + '</div>';
+  }
+  if (s === 6){
+    b += '<p>Level ' + M('<i>l</i>') + ' is the row ' + M('<i>T</i><sup>−<i>l</i></sup>') + '(row 0). Shown: levels ' + M('<i>l</i> = −2, …, 2') + '. Each level is ' + M('<i>k</i> = ' + k) + ' times larger than the one below in Euclidean terms, yet every tile is congruent to ' + M(Pa) + '.</p>';
+    b += '<div class="calc">' + ln('tile width at level <i>l</i>', '<i>k</i><sup><i>l</i>+1</sup><i>a</i> = ' + trim(width, 4) + '·' + k + '<sup><i>l</i></sup>') + ln('tiles per unit of Re <i>z</i>', '1/(<i>k</i><sup><i>l</i>+1</sup><i>a</i>)') + '</div>';
+    b += '<p>Going down one level multiplies the number of tiles over any stretch of the real axis by ' + M('<i>k</i>') + '. This exponential growth is exactly what the hyperbolic plane allows and the Euclidean plane does not.</p>';
+    b += disk ? '<p>In the disk level ' + M('<i>l</i>') + ' lies between the horocycles ' + M('Im <i>z</i> = <i>k</i><sup><i>l</i></sup>') + ' and ' + M('Im <i>z</i> = <i>k</i><sup><i>l</i>+1</sup>√(1 + <i>a</i>²/4)') + ', both tangent to the unit circle at ' + M('<i>w</i> = 1') + '. ' + M('<i>T</i>') + ' is a hyperbolic translation along the real diameter: it fixes ' + M('<i>w</i> = −1') + ' (the image of 0) and ' + M('<i>w</i> = 1') + ', and pushes tiles towards ' + M('<i>w</i> = −1') + '.</p>' : '';
+  }
+  if (s === 7){
+    b += '<p>Taking all ' + M('<i>l</i>, <i>m</i> ∈ ℤ') + ' gives the tessellation ' + M('{<i>g</i><sub><i>l</i>,<i>m</i></sub>(' + Pa + ')}') + ' of ' + M('ℍ') + '. ' + (disk ? 'Hover a tile to read its ' + M('(<i>l</i>, <i>m</i>)') + '.' : 'Scroll towards the real axis: the pattern repeats at every scale.') + '</p>';
+    const c = st.cover || [0, 0, 0], tot = c[0] + c[1] + c[2];
+    b += '<p>Self-check: random points ' + M('<i>z</i> = <i>x</i> + <i>iy</i>') + ' with ' + M('<i>x</i> ∈ (−20, 20)') + ', ' + M('log <i>y</i> ∈ (−5, 5)') + ':</p>';
+    b += '<div class="calc">' + ln('in exactly one tile', c[1] + ' / ' + tot, c[1] === tot ? '<span class="ok">all</span>' : '') + ln('in no tile', String(c[0])) + ln('in two or more', String(c[2])) + '</div>';
+    b += '<p class="small muted">Drawing: levels ' + M('<i>l</i>') + ' and offsets ' + M('<i>m</i>') + ' are scanned, and a tile is kept if its image is at least ' + EPS_PX + ' px across (at most ' + CAP.toLocaleString('en-US') + ' tiles). Each edge is sampled along its geodesic, a circle arc or a vertical segment, then mapped to the screen; in the disk through ' + M('<i>w</i> = (<i>z</i> − <i>i</i>)/(<i>z</i> + <i>i</i>)') + '.</p>';
+  }
+  if (s === 8){
+    const reg = G.x < G.y/5, astar = 2*Math.sinh(G.y/10);
+    b += '<p>Colour the ' + M('<i>k</i> = ' + k) + ' bottom edges of every tile red and its top edge blue; the vertical sides stay uncoloured. In this tiling (step 5) every blue edge is glued to exactly one red edge and every red edge to exactly one blue edge.</p>';
+    b += '<p><b>Matching in every tessellation.</b> For all sufficiently small ' + M('<i>a</i>') + ', the paper checks which combinations of the angles can sum to ' + M('π') + ' or ' + M('2π') + ' and concludes that in <em>any</em> tessellation by copies of ' + M(Pa) + ' a coloured edge must meet an edge of the other colour. As ' + M('<i>a</i> → 0') + ' it uses two facts: the coloured edges become short (eventually ' + M('<i>x</i> &lt; <i>y</i>/5') + '), and the angles tend to ' + M('π') + ' at ' + (n > 5 ? M(Ai(2) + ', …, ' + Ai(n - 3)) : M(Ai(2))) + ' and to ' + M('π/2') + ' at the other four vertices. No explicit bound on ' + M('<i>a</i>') + ' is given.</p>';
+    b += '<p><b>Imbalance.</b> Each tile carries ' + k + ' red edges and 1 blue edge. A tessellation of a compact quotient of ' + M('ℍ') + ' has finitely many tiles, and the matching would force #red = #blue. But #red = ' + k + '·#tiles &gt; #tiles = #blue. So ' + M(Pa) + ' tiles no compact quotient: for small ' + M('<i>a</i>') + ' the tiling system is aperiodic.</p>';
+    b += '<div class="calc">' + ln('<i>x</i> = arccosh(1 + <i>a</i>²/2) = 2 arsinh(<i>a</i>/2)', G.x.toFixed(4)) + ln('<i>y</i>/5 = log(<i>n</i> − 3)/5', (G.y/5).toFixed(4)) +
+         ln('<i>x</i> &lt; <i>y</i>/5 ⇔ <i>a</i> &lt; 2 sinh(<i>y</i>/10)', astar.toFixed(4), reg ? '<span class="ok">holds for ' + M('<i>a</i> = ' + a.toFixed(2)) + '</span>' : 'fails for ' + M('<i>a</i> = ' + a.toFixed(2))) + '</div>';
+    b += '<p class="small muted">' + M('<i>x</i> &lt; <i>y</i>/5') + ' is only one of the small-' + M('<i>a</i>') + ' conditions the argument uses, so ' + M('<i>a</i> &lt; ' + astar.toFixed(4)) + ' marks where that condition holds; it is not a proven threshold for aperiodicity.</p>';
+    b += '<p><b>Lemma 1 route.</b> Separately, aperiodicity follows whenever the area is not a rational multiple of ' + M('π') + '. Here ' + M('area/π = 2(<i>n</i> − 4) arctan(<i>a</i>/2)/π = ' + (G.area/PI).toFixed(5)) + '. At ' + M('<i>a</i> = 2') + ' it equals ' + M('(<i>n</i> − 4)/2') + ', which is rational, so Lemma 1 gives nothing there. For rational ' + M('<i>a</i> ≠ 2') + ', Niven’s theorem (if ' + M('<i>q</i>') + ' and ' + M('tan <i>q</i>π') + ' are both rational then ' + M('tan <i>q</i>π ∈ {0, ±1}') + ') makes it irrational. This short proof is ours, not stated in the paper: if <i>t</i> = tan <i>q</i>π is rational, (1 + <i>it</i>)/(1 − <i>it</i>) = <i>e</i><sup>2<i>iq</i>π</sup> is a root of unity in ℚ(<i>i</i>), so it is 1 or ±<i>i</i>.</p>';
+  }
+  return head + b;
+}
+function titleH(s){
+  const t = STEPS[s - 1].title;
+  return t.replace('S_a', M(Sa)).replace(/via T$/, 'via ' + M('<i>T</i>'));
+}
+function maxAngErr(){ let e = 0; for (let j = 0; j < G.n; j++) e = Math.max(e, Math.abs(G.ang[j] - G.angNum[j])); return Math.max(e, 1e-16); }
+
+function numbersHTML(){
+  const {n, k, a, delta, V} = G;
+  const at2 = Math.abs(a - 2) < 0.005, reg = G.x < G.y/5, astar = 2*Math.sinh(G.y/10);
+  let h = '<p class="eyebrow">Live numbers</p><h2>' + M('<i>n</i> = ' + n + ',&nbsp; <i>a</i> = ' + a.toFixed(2) + ',&nbsp; <i>k</i> = ' + k) + '</h2>';
+  h += '<dl class="kv">' +
+    '<dt>' + M('<i>δ</i> = arctan(<i>a</i>/2)') + '</dt><dd>' + delta.toFixed(5) + ' rad = ' + deg(delta) + '</dd>' +
+    '<dt>' + M('area = 2(<i>n</i> − 4)<i>δ</i>') + '</dt><dd>' + G.area.toFixed(5) + '</dd>' +
+    '<dt>' + M('area/π') + '</dt><dd>' + (G.area/PI).toFixed(5) + '</dd>' +
+    '<dt>' + M('<i>x</i> = arccosh(1 + <i>a</i>²/2)') + '</dt><dd>' + G.x.toFixed(5) + '</dd>' +
+    '<dt>' + M('<i>y</i> = log(<i>n</i> − 3)') + '</dt><dd>' + G.y.toFixed(5) + '</dd>' +
+    '<dt>' + M('<i>y</i>/5') + '</dt><dd>' + (G.y/5).toFixed(5) + '</dd>' +
+    '</dl>';
+  h += '<div class="flags">';
+  h += at2 ? '<div class="flag warn"><span class="dot"></span><span>' + M('<i>a</i> = 2') + ': area ' + M('= (<i>n</i> − 4)π/2 = ' + trim((n - 4)/2, 2) + 'π') + ' is a rational multiple of ' + M('π') + ', so Lemma 1 does not apply.</span></div>'
+           : '<div class="flag"><span class="dot"></span><span>' + M('<i>a</i> = ' + a.toFixed(2)) + ' is rational and not 2, so ' + M('area/π') + ' is irrational by Niven’s theorem and Lemma 1 applies. The value ' + M('<i>a</i> = 2') + ' is the exception.</span></div>';
+  h += reg ? '<div class="flag good"><span class="dot"></span><span>' + M('<i>x</i> &lt; <i>y</i>/5') + ' holds (' + M('<i>a</i> &lt; ' + astar.toFixed(4)) + '): one of the small-' + M('<i>a</i>') + ' conditions used by the colouring argument. The paper gives no explicit bound on ' + M('<i>a</i>') + '.</span></div>'
+           : '<div class="flag"><span class="dot"></span><span>' + M('<i>x</i> ≥ <i>y</i>/5') + ': the colouring argument is for small ' + M('<i>a</i>') + ' and uses ' + M('<i>x</i> &lt; <i>y</i>/5') + ', that is ' + M('<i>a</i> &lt; 2 sinh(<i>y</i>/10) = ' + astar.toFixed(4)) + '.</span></div>';
+  h += '</div>';
+  h += '<h3>Angles</h3><div class="tw"><table><thead><tr><th>Vertex</th><th>Formula</th><th class="r">Degrees</th></tr></thead><tbody>';
+  let sum = 0;
+  for (let j = 0; j < n; j++){
+    const f = (j === 0 || j === n - 3) ? 'π/2 − <i>δ</i>' : j < n - 3 ? 'π − 2<i>δ</i>' : 'π/2 + <i>δ</i>';
+    sum += G.ang[j];
+    h += '<tr><td>' + M(Ai(j + 1)) + '</td><td>' + M(f) + '</td><td class="r num">' + (G.ang[j]*DEG).toFixed(3) + '</td></tr>';
+  }
+  h += '</tbody></table></div>';
+  h += '<p class="small">' + M('Σ') + ' = ' + '<span class="num">' + (sum*DEG).toFixed(3) + '°</span>; ' + M('(<i>n</i> − 2)π − Σ') + ' = <span class="num">' + ((n - 2)*PI - sum).toFixed(5) + '</span> = area <span class="ok">✓</span></p>';
+  h += '<h3>Vertices</h3><div class="tw"><table><thead><tr><th></th><th>' + M('<i>z</i> ∈ ℍ') + '</th><th>' + M('<i>w</i> = (<i>z</i> − <i>i</i>)/(<i>z</i> + <i>i</i>)') + '</th></tr></thead><tbody>';
+  V.forEach((v, j) => { const w = cay(v[0], v[1]); h += '<tr><td>' + M(Ai(j + 1)) + '</td><td class="num">' + cplxH(v[0], v[1]) + '</td><td class="num">' + cplxH(w[0], w[1], 4) + '</td></tr>'; });
+  h += '</tbody></table></div>';
+  h += '<h3>Pointer</h3><p class="hoverbox" id="hoverInfo">' + hoverText() + '</p>';
+  return h;
+}
+function hoverText(){
+  const H = st.hover;
+  if (!H) return st.model === 'disk' ? 'Point at a tile in the disk to read its (l, m).' : 'Point at a tile to read its (l, m).';
+  return M('<i>g</i><sub>' + minus(H.l) + ',' + minus(H.m) + '</sub>(' + Pa + ') = ' + wordH(H.l, H.m)) + '<br>' + M('<i>l</i> = ' + minus(H.l) + ',&nbsp; <i>m</i> = ' + minus(H.m)) + ',&nbsp; ' + M('<i>g</i>(<i>z</i>) = ' + gText(H.l, H.m));
+}
+
+/* ------------------------------------------------------------------ interaction */
+function request(){ if (!st.raf) st.raf = requestAnimationFrame(frame); }
+function frame(now){
+  st.raf = 0;
+  let anim = false;
+  if (st.viewAnim){ if (now >= st.viewAnim.t0 + st.viewAnim.dur){ st.view = st.viewAnim.to; st.viewAnim = null; } else anim = true; }
+  if (st.morph){ if (now >= st.morph.t0 + st.morph.dur){ st.morph = null; cv.classList.toggle('disk', st.model === 'disk'); } else anim = true; }
+  if (st.reveal){ if (now >= st.reveal.t0 + st.reveal.dur) st.reveal = null; else anim = true; }
+  updatePJ(now);
+  const t0 = performance.now(); draw(now); st.drawMs = performance.now() - t0;
+  if (anim) request();
+}
+function allowed(T){ const s = st.step; if (s <= 3) return T.l === 0 && T.m === 0; if (s === 4) return T.l === 0; if (s === 5) return Math.abs(T.l) <= 1; if (s === 6) return Math.abs(T.l) <= 2; return true; }
+function hoverAt(px, py){
+  if (st.morph || st.step < 2){ setHover(null); return; }
+  const Y = st.H - py; let x, y;
+  if (PJ.mode === 'uhp'){ x = (px - PJ.Px)/PJ.S; y = (Y - PJ.Py)/PJ.S; }
+  else {
+    const wr = (px - PJ.Cx)/PJ.R, wi = (Y - PJ.Cy)/PJ.R;
+    if (wr*wr + wi*wi >= 1){ setHover(null); return; }
+    const nr = 1 + wr, ni = wi, dr = 1 - wr, di = -wi, d = dr*dr + di*di;
+    const qr = (nr*dr + ni*di)/d, qi = (ni*dr - nr*di)/d; x = -qi; y = qr;
+  }
+  if (!(y > 0) || !isFinite(x)){ setHover(null); return; }
+  const f = tilesAt(x, y, true)[0];
+  if (f && allowed(f)) setHover(f, px, py); else setHover(null);
+}
+function setHover(T, px, py){
+  const prev = st.hover;
+  const same = (prev && T && prev.l === T.l && prev.m === T.m) || (!prev && !T);
+  st.hover = T;
+  if (!T){ tipEl.hidden = true; }
+  else {
+    tipEl.innerHTML = '<div class="h">' + wordH(T.l, T.m) + '</div><div>' + M('<i>l</i> = ' + minus(T.l) + ', <i>m</i> = ' + minus(T.m)) + '</div><div>' + M('<i>g</i>(<i>z</i>) = ' + gText(T.l, T.m)) + '</div>';
+    tipEl.hidden = false;
+    const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+    let lx = px + 16, ly = py + 16;
+    if (lx + tw > st.W - 6) lx = px - tw - 12;
+    if (ly + th > st.H - 6) ly = py - th - 12;
+    tipEl.style.left = Math.max(6, lx) + 'px'; tipEl.style.top = Math.max(6, ly) + 'px';
+  }
+  if (!same){ const hb = document.getElementById('hoverInfo'); if (hb) hb.innerHTML = hoverText(); request(); }
+}
+
+const pointers = new Map(); let drag = null, pinch = null;
+function canPan(){ return st.model === 'uhp' && !st.morph; }
+function stopViewAnim(now){ if (st.viewAnim){ st.view = viewNow(now || performance.now()); st.viewAnim = null; } }
+function panBy(dx, dy){ stopViewAnim(); st.view = {S: st.view.S, Px: st.view.Px + dx, Py: st.view.Py - dy}; st.userMoved = true; request(); }
+function zoomAt(px, py, f){
+  stopViewAnim();
+  const v = st.view, Y = st.H - py, x = (px - v.Px)/v.S, y = (Y - v.Py)/v.S;
+  const S = Math.max(0.02, Math.min(5e6, v.S*f));
+  st.view = {S, Px: px - S*x, Py: Y - S*y}; st.userMoved = true; request();
+}
+cv.addEventListener('pointerdown', e => {
+  pointers.set(e.pointerId, {x: e.offsetX, y: e.offsetY});
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  if (pointers.size === 1) drag = {x: e.offsetX, y: e.offsetY, sx: e.offsetX, sy: e.offsetY, moved: false};
+  else if (pointers.size === 2){ const [p, q] = Array.from(pointers.values()); pinch = {d: Math.hypot(p.x-q.x, p.y-q.y) || 1, mx: (p.x+q.x)/2, my: (p.y+q.y)/2}; drag = null; }
+});
+cv.addEventListener('pointermove', e => {
+  const p = pointers.get(e.pointerId);
+  if (!p){ if (e.pointerType !== 'touch') hoverAt(e.offsetX, e.offsetY); return; }
+  p.x = e.offsetX; p.y = e.offsetY;
+  if (pinch && pointers.size === 2){
+    const [a, b] = Array.from(pointers.values());
+    const d = Math.hypot(a.x-b.x, a.y-b.y) || 1, mx = (a.x+b.x)/2, my = (a.y+b.y)/2;
+    if (canPan()){ zoomAt(pinch.mx, pinch.my, d/pinch.d); panBy(mx - pinch.mx, my - pinch.my); }
+    pinch = {d, mx, my}; return;
+  }
+  if (drag){
+    if (!drag.moved && Math.hypot(e.offsetX - drag.sx, e.offsetY - drag.sy) > 4){ drag.moved = true; if (canPan()){ cv.classList.add('dragging'); setHover(null); } }
+    if (drag.moved && canPan()) panBy(e.offsetX - drag.x, e.offsetY - drag.y);
+    else if (!canPan() && e.pointerType !== 'touch') hoverAt(e.offsetX, e.offsetY);
+    drag.x = e.offsetX; drag.y = e.offsetY;
+  }
+});
+function endPointer(e){
+  const had = pointers.delete(e.pointerId);
+  if (had && drag && !drag.moved && e.type === 'pointerup') hoverAt(e.offsetX, e.offsetY);
+  if (pointers.size < 2) pinch = null;
+  if (pointers.size === 0){ drag = null; cv.classList.remove('dragging'); }
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !pointers.size) setHover(null); });
+cv.addEventListener('wheel', e => {
+  if (!canPan()) return;
+  e.preventDefault();
+  const unit = e.deltaMode === 1 ? 0.05 : e.deltaMode === 2 ? 0.5 : 0.0016;
+  zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY*unit));
+}, {passive: false});
+cv.addEventListener('dblclick', () => { if (canPan()) resetView(true); });
+cv.addEventListener('keydown', e => {
+  if (!canPan()) return;
+  const step = 40; let used = true;
+  if (e.key === 'ArrowLeft') panBy(step, 0); else if (e.key === 'ArrowRight') panBy(-step, 0);
+  else if (e.key === 'ArrowUp') panBy(0, step); else if (e.key === 'ArrowDown') panBy(0, -step);
+  else if (e.key === '+' || e.key === '=') zoomAt(st.W/2, st.H/2, 1.25);
+  else if (e.key === '-' || e.key === '_') zoomAt(st.W/2, st.H/2, 0.8);
+  else if (e.key === '0') resetView(true);
+  else used = false;
+  if (used){ e.preventDefault(); e.stopPropagation(); }
+});
+resetBtn.addEventListener('click', () => resetView(true));
+function resetView(animate){
+  const to = fitView(st.step);
+  if (animate && !mqReduce.matches && st.model === 'uhp'){ const now = performance.now(); st.viewAnim = {from: viewNow(now), to, t0: now, dur: 550}; }
+  else { st.view = to; st.viewAnim = null; }
+  st.userMoved = false; request();
+}
+
+function setStep(s){
+  s = Math.max(1, Math.min(8, s));
+  if (s === st.step) return;
+  const forward = s > st.step;
+  st.step = s;
+  const now = performance.now();
+  st.reveal = (forward && !mqReduce.matches) ? {t0: now, step: s, dur: 1700} : null;
+  if (st.model === 'uhp' && !st.morph && !mqReduce.matches){ st.viewAnim = {from: viewNow(now), to: fitView(s), t0: now, dur: 600}; }
+  else { st.view = fitView(s); st.viewAnim = null; }
+  st.userMoved = false;
+  // a model switch may be running: its tile list was built for the old step
+  if (st.morph){ const saved = PJ.R; PJ.R = diskGeom().R; st.morph.tiles = morphTiles(); PJ.R = saved; }
+  setHover(null);
+  syncUI();
+  request();
+}
+function setModel(m){
+  if (m === st.model) return;
+  const now = performance.now();
+  stopViewAnim(now);
+  const from = st.morph ? morphT(now) : (st.model === 'disk' ? 1 : 0);
+  st.model = m;
+  setHover(null);
+  if (mqReduce.matches){ st.morph = null; cv.classList.toggle('disk', m === 'disk'); }
+  else {
+    const saved = PJ.R; updatePJ(now); PJ.R = diskGeom().R;
+    st.morph = {t0: now, from, to: m === 'disk' ? 1 : 0, dur: 1400, tiles: morphTiles()};
+    PJ.R = saved;
+  }
+  syncUI(); request();
+}
+function setParams(n, a){
+  const nChanged = n !== st.n;
+  st.n = n; st.a = Math.round(a*100)/100;
+  G = geometry(st.n, st.a);
+  st.cover = coverage(2000);
+  if (nChanged || !st.userMoved){ st.view = fitView(st.step); st.viewAnim = null; st.userMoved = false; }
+  if (st.morph){ const saved = PJ.R; PJ.R = diskGeom().R; st.morph.tiles = morphTiles(); PJ.R = saved; }
+  setHover(null);
+  syncUI(); request();
+}
+
+function buildStepList(){
+  const ol = $('#stepList');
+  ol.innerHTML = STEPS.map((s, i) => '<li><button type="button" class="sbtn" id="step' + (i + 1) + '" data-step="' + (i + 1) + '" title="' + s.title.replace('S_a', 'Sₐ') + '"><span class="no">' + (i + 1) + '</span><span class="tx">' + s.short + '</span></button></li>').join('');
+  ol.addEventListener('click', e => { const b = e.target.closest('button[data-step]'); if (b) setStep(+b.dataset.step); });
+}
+function syncUI(){
+  document.querySelectorAll('#nSeg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === st.n)));
+  document.querySelectorAll('#modelSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.model === st.model)));
+  document.querySelectorAll('.presets .chip').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(+b.dataset.a - st.a) < 1e-9)));
+  const r = $('#aRange'); if (Math.abs(+r.value - st.a) > 1e-9) r.value = st.a.toFixed(2);
+  $('#aOut').textContent = st.a.toFixed(2);
+  document.querySelectorAll('.sbtn').forEach(b => {
+    const s = +b.dataset.step;
+    if (s === st.step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    b.classList.toggle('done', s < st.step);
+  });
+  $('#prevStep').disabled = st.step === 1; $('#nextStep').disabled = st.step === 8;
+  notesEl.innerHTML = notesHTML();
+  numsEl.innerHTML = numbersHTML();
+  setLegend();
+  cv.setAttribute('aria-label', 'Step ' + st.step + ' of 8, ' + STEPS[st.step - 1].title.replace('S_a', 'S a') + ', drawn in the ' + (st.model === 'disk' ? 'Poincare disk' : 'upper half-plane') + ' for n = ' + st.n + ', a = ' + st.a.toFixed(2));
+  if (!st.morph) cv.classList.toggle('disk', st.model === 'disk');
+}
+
+document.getElementById('nSeg').addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (b) setParams(+b.dataset.n, st.a); });
+document.getElementById('modelSeg').addEventListener('click', e => { const b = e.target.closest('button[data-model]'); if (b) setModel(b.dataset.model); });
+document.querySelector('.presets').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b) setParams(st.n, +b.dataset.a); });
+let aPending = null;
+$('#aRange').addEventListener('input', e => {
+  aPending = +e.target.value; $('#aOut').textContent = aPending.toFixed(2);
+  if (!st._aRaf) st._aRaf = requestAnimationFrame(() => { st._aRaf = 0; if (aPending != null) setParams(st.n, aPending); aPending = null; });
+});
+$('#prevStep').addEventListener('click', () => setStep(st.step - 1));
+$('#nextStep').addEventListener('click', () => setStep(st.step + 1));
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  if (t === cv && canPan() && e.key.indexOf('Arrow') === 0) return;   // arrows pan the half-plane view
+  if (e.key === 'ArrowRight' || e.key === 'PageDown'){ setStep(st.step + 1); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp'){ setStep(st.step - 1); e.preventDefault(); }
+});
+
+function resize(){
+  const r = stageEl.getBoundingClientRect();
+  const W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  if (W === st.W && H === st.H && dpr === st.dpr) return;
+  const oldW = st.W, oldH = st.H, dprChanged = dpr !== st.dpr;
+  st.W = W; st.H = H; st.dpr = dpr;
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  if (dprChanged) readColours();
+  if (!st.userMoved || !oldW){ st.view = fitView(st.step); st.viewAnim = null; }
+  else { st.view = {S: st.view.S, Px: st.view.Px + (W - oldW)/2, Py: st.view.Py + (H - oldH)/2}; }
+  updatePJ(performance.now()); draw(performance.now());
+  request();
+}
+new ResizeObserver(resize).observe(stageEl);
+const themeChanged = () => { readColours(); request(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeChanged);
+new MutationObserver(themeChanged).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme', 'class', 'style']});
+
+/* ------------------------------------------------------------------ start */
+buildStepList();
+G = geometry(st.n, st.a);
+st.cover = coverage(2000);
+st.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+readColours();
+syncUI();
+resize();
+updatePJ(performance.now());
+request();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { request(); });
+})();
+</script>
+
+</body></html>

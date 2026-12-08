@@ -1,0 +1,1505 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Theorem 4 Tiling</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<style>
+/* Layout: title strip, control rail and step rail, then a workbench: the canvas fills the left,
+   step notes and live numbers sit in a 400px column that scrolls on its own; phones stack everything.
+   Same look as the Theorem 5 page from week 3. */
+:root{
+  --bg:#edf0f4; --surface:#fbfcfd; --raise:#ffffff; --ink:#18202b; --muted:#5b6676; --line:#d3d9e2; --soft:#e5eaf1;
+  --accent:#3b6fb6; --accent-soft:#dbe5f3; --on-accent:#ffffff;
+  --red:#c8102e; --blue:#1f4e9c; --amber:#d99500; --good:#2b7a4b; --warn:#a65800;
+  --plane:#ffffff; --outside:#e8ecf1; --edge:#2b2b2b; --dust:#f1f3f6;
+  --fill0:#dbe7f5; --fill1:#f6e3c6; --fill2:#d9ecdc; --fill3:#ecdcef; --tint:#dbe7f5; --base:#3b6fb6; --base2:#e0a458; --on-base:#ffffff;
+  --f-math:"STIX Two Text","Times New Roman",Times,serif;
+  --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1117; --surface:#121922; --raise:#17202b; --ink:#e3e8ef; --muted:#97a3b4; --line:#263140; --soft:#1b2430;
+    --accent:#7aa5ea; --accent-soft:#1c2b42; --on-accent:#0b1220;
+    --red:#ff6476; --blue:#82abff; --amber:#f2b440; --good:#62c48e; --warn:#f2a54a;
+    --plane:#0f151d; --outside:#0a0e13; --edge:#97a3b3; --dust:#161d27;
+    --fill0:#1d2b40; --fill1:#3b2f20; --fill2:#1c3326; --fill3:#30253a; --tint:#1e3150; --base:#3f6db3; --base2:#a8742c; --on-base:#ffffff;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1117; --surface:#121922; --raise:#17202b; --ink:#e3e8ef; --muted:#97a3b4; --line:#263140; --soft:#1b2430;
+  --accent:#7aa5ea; --accent-soft:#1c2b42; --on-accent:#0b1220;
+  --red:#ff6476; --blue:#82abff; --amber:#f2b440; --good:#62c48e; --warn:#f2a54a;
+  --plane:#0f151d; --outside:#0a0e13; --edge:#97a3b3; --dust:#161d27;
+  --fill0:#1d2b40; --fill1:#3b2f20; --fill2:#1c3326; --fill3:#30253a; --tint:#1e3150; --base:#3f6db3; --base2:#a8742c; --on-base:#ffffff;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-ui);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+button,input,output{font:inherit;color:inherit}
+.m{font-family:var(--f-math);font-size:1.08em;white-space:nowrap}
+.m i,.m em{font-style:italic}
+sub,sup{font-size:.72em;line-height:0}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:.93em}
+
+.app{display:flex;flex-direction:column;gap:12px;padding-block:14px 16px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));min-height:100%}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px}
+.top h1{margin:0;font:600 26px/1.15 var(--f-math);letter-spacing:.005em;text-wrap:balance}
+.top .cite{margin:0;color:var(--muted);font-size:13px;max-width:72ch}
+.top .cite em{font-family:var(--f-math);font-size:1.06em}
+
+.rail{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.ctl{display:flex;align-items:center;gap:10px;min-width:0}
+.lab{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lab.mv{font:italic 17px/1 var(--f-math);letter-spacing:0;text-transform:none;color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--raise)}
+.seg button{border:0;background:transparent;padding:6px 12px;cursor:pointer;min-width:38px;line-height:1.3}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:600}
+.seg button:hover:not([aria-pressed="true"]){background:var(--soft)}
+.ctl.a{flex:1 1 320px}
+.ctl.a input[type=range]{flex:1 1 140px;min-width:100px;accent-color:var(--accent);height:24px}
+.ctl.a output{font-family:var(--f-mono);font-variant-numeric:tabular-nums;min-width:3.6em;text-align:right;font-weight:500}
+.presets{display:inline-flex;gap:6px}
+.chip{border:1px solid var(--line);background:var(--raise);border-radius:999px;padding:3px 10px;font-size:12.5px;cursor:pointer;font-family:var(--f-mono)}
+.chip:hover{background:var(--soft)}
+.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:500}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.steps{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.steps ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.steps li{display:flex;min-width:0}
+.sbtn{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;text-align:left}
+.sbtn .no{font:600 12px/1 var(--f-mono);color:var(--muted)}
+.sbtn .tx{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbtn.done{background:var(--accent-soft)}
+.sbtn[aria-current="step"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sbtn[aria-current="step"] .no{color:var(--on-accent)}
+.sbtn:hover:not([aria-current="step"]){border-color:var(--accent)}
+.nav{border:1px solid var(--line);background:var(--surface);border-radius:10px;width:40px;cursor:pointer;font-size:18px;line-height:1}
+.nav:disabled{opacity:.4;cursor:default}
+
+.bench{display:flex;flex-direction:column;gap:14px}
+.figure{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+.stage{position:relative;width:100%;aspect-ratio:1/1;max-height:74vh;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--plane)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.stage canvas.dragging{cursor:grabbing}
+.stage canvas.pick{cursor:pointer}
+.tools{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.tools button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 10px;font-size:12.5px;cursor:pointer;box-shadow:0 2px 8px rgba(10,20,40,.12);min-width:30px}
+.tools button:hover{background:var(--soft)}
+.caption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 18px;min-height:22px;padding:0 4px;font-size:12.5px}
+.hint{color:var(--muted)}
+.hud{color:var(--muted);margin-left:auto;text-align:right}
+.tip{position:absolute;z-index:3;pointer-events:none;min-width:150px;max-width:250px;padding:8px 10px;border-radius:9px;background:var(--raise);border:1px solid var(--line);box-shadow:0 6px 18px rgba(10,20,40,.16);font-size:12.5px;line-height:1.45}
+.tip .h{font-family:var(--f-math);font-size:16px;margin-bottom:2px}
+
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;min-width:0}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 4px}
+.card h2{margin:0 0 10px;font:600 21px/1.2 var(--f-math);text-wrap:balance}
+.card h3{margin:16px 0 6px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.card h3:first-child{margin-top:0}
+.card p{margin:0 0 10px;max-width:65ch}
+.card p:last-child{margin-bottom:0}
+.calc{background:var(--soft);border-radius:9px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:5px;overflow-x:auto}
+.calc .ln{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.calc .ln .note{font-size:12px;color:var(--muted)}
+.tw{overflow-x:auto;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:4px 8px 4px 0;border-bottom:1px solid var(--line);vertical-align:bottom}
+th .m{text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink)}
+td{padding:4px 8px 4px 0;border-bottom:1px solid var(--soft);vertical-align:baseline;white-space:nowrap}
+td.r,th.r{text-align:right}
+td.hi{background:color-mix(in srgb, var(--amber) 16%, transparent)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;margin:0}
+.kv dt{color:var(--ink)}
+.kv dd{margin:0;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:13px}
+.flags{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.flag{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-radius:9px;border:1px solid var(--line);font-size:13px;line-height:1.45}
+.flag .dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;margin-top:5px;background:var(--muted)}
+.flag.good .dot{background:var(--good)} .flag.warn .dot{background:var(--warn)}
+.flag.good{border-color:color-mix(in srgb, var(--good) 45%, var(--line))}
+.flag.warn{border-color:color-mix(in srgb, var(--warn) 55%, var(--line))}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.btn{border:1px solid var(--line);background:var(--raise);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:13px}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid var(--edge);vertical-align:-1px;margin-right:4px}
+.dotk{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:0;margin-right:4px}
+.ok{color:var(--good);font-weight:600}
+.bad{color:var(--red);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+
+@media (min-width:640px){ .stage{aspect-ratio:4/3} }
+@media (max-width:760px){
+  .steps ol{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sbtn{flex-direction:column;gap:2px;padding:6px 7px}
+  .sbtn .tx{font-size:12px}
+  .nav{width:32px}
+  .top h1{font-size:23px}
+  .rail{gap:10px 16px;padding:10px 12px}
+  .ctl.a{flex-wrap:wrap}
+}
+@media (min-width:980px) and (min-height:640px){
+  .app{height:100%;overflow:hidden}
+  .bench{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px}
+  .figure{height:100%}
+  .stage{aspect-ratio:auto;flex:1 1 auto;height:auto;max-height:none;min-height:360px}
+  .side{overflow-y:auto;min-height:0;padding-right:2px}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+</style>
+
+<div class="app">
+  <header class="top">
+    <h1>Theorem 4 Tiling</h1>
+    <p class="cite">Margulis &amp; Mozes, <em>Aperiodic tilings of the hyperbolic plane by convex polygons</em>, Israel J. Math. 107 (1998) 319&ndash;325. The tiles of Theorem 4 and the tilings grown by the construction in the proof of Proposition&nbsp;2, in eight steps.</p>
+  </header>
+
+  <section class="rail" aria-label="Parameters">
+    <div class="ctl">
+      <span class="lab mv" id="nLab">n</span>
+      <div class="seg" role="group" aria-labelledby="nLab" id="nSeg">
+        <button type="button" id="n3" data-n="3" aria-pressed="false">3</button>
+        <button type="button" id="n4" data-n="4" aria-pressed="true">4</button>
+        <button type="button" id="n5" data-n="5" aria-pressed="false">5</button>
+        <button type="button" id="n6" data-n="6" aria-pressed="false">6</button>
+      </div>
+    </div>
+    <div class="ctl a">
+      <label class="lab mv" for="pRange" id="pLab">γ</label>
+      <input type="range" id="pRange" min="0.1" max="0.85" step="0.01" value="0.5" aria-describedby="pOut">
+      <output id="pOut" for="pRange">0.50</output>
+      <div class="presets" role="group" aria-label="Preset values" id="presets"></div>
+    </div>
+    <div class="ctl">
+      <span class="lab" id="modelLab">Model</span>
+      <div class="seg" role="group" aria-labelledby="modelLab" id="modelSeg">
+        <button type="button" id="mUhp" data-model="uhp" aria-pressed="true">Half-plane</button>
+        <button type="button" id="mDisk" data-model="disk" aria-pressed="false">Disk</button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="steps" aria-label="Construction steps">
+    <button type="button" class="nav" id="prevStep" aria-label="Previous step">&#8249;</button>
+    <ol id="stepList"></ol>
+    <button type="button" class="nav" id="nextStep" aria-label="Next step">&#8250;</button>
+  </nav>
+
+  <main class="bench">
+    <div class="figure">
+      <div class="stage" id="stage">
+        <canvas id="cv" tabindex="0" aria-label="The tiling"></canvas>
+        <div class="tools">
+          <button type="button" id="zoomOut" aria-label="Zoom out">&minus;</button>
+          <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+          <button type="button" id="resetView">Reset view</button>
+        </div>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <div class="caption">
+        <div class="hint" id="hint"></div>
+        <div class="hud" id="hud"></div>
+      </div>
+    </div>
+    <aside class="side">
+      <article class="card" id="notes" aria-live="polite"></article>
+      <section class="card" id="numbers" aria-label="Live numbers"></section>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function(){
+'use strict';
+const PI = Math.PI, TAU = 2 * Math.PI, DEG = 180 / Math.PI;
+const $ = s => document.querySelector(s);
+
+/* =================================================================== complex numbers, disk geometry */
+function Cx(re, im){ return {re: re, im: im || 0}; }
+function csub(a, b){ return {re: a.re - b.re, im: a.im - b.im}; }
+function cmul(a, b){ return {re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re}; }
+function cdiv(a, b){ const d = b.re * b.re + b.im * b.im; return {re: (a.re * b.re + a.im * b.im) / d, im: (a.im * b.re - a.re * b.im) / d}; }
+function cabs(a){ return Math.hypot(a.re, a.im); }
+function carg(a){ return Math.atan2(a.im, a.re); }
+function cunit(a){ const r = cabs(a); return {re: a.re / r, im: a.im / r}; }
+function cscale(a, s){ return {re: a.re * s, im: a.im * s}; }
+function cexp(t){ return {re: Math.cos(t), im: Math.sin(t)}; }
+function toOrigin(p, z){
+  const nr = z.re - p.re, ni = z.im - p.im;
+  const dr = 1 - (p.re * z.re + p.im * z.im), di = -(p.re * z.im - p.im * z.re);
+  const d = dr * dr + di * di;
+  return {re: (nr * dr + ni * di) / d, im: (ni * dr - nr * di) / d};
+}
+function fromOrigin(p, z){
+  const nr = z.re + p.re, ni = z.im + p.im;
+  const dr = 1 + (p.re * z.re + p.im * z.im), di = (p.re * z.im - p.im * z.re);
+  const d = dr * dr + di * di;
+  return {re: (nr * dr + ni * di) / d, im: (ni * dr - nr * di) / d};
+}
+function dist(p, q){ return 2 * Math.atanh(Math.min(cabs(toOrigin(p, q)), 1 - 1e-16)); }
+function angleAt(p, q1, q2){ return Math.abs(carg(cdiv(toOrigin(p, q2), toOrigin(p, q1)))); }
+function sideOf(p, q, x){ return Math.sign(cdiv(toOrigin(p, x), cunit(toOrigin(p, q))).im); }
+function pointTowards(p, q, d){ return fromOrigin(p, cscale(cunit(toOrigin(p, q)), Math.tanh(d / 2))); }
+function isometry(a1, b1, a2, b2){
+  const rot = cdiv(cunit(toOrigin(a2, b2)), cunit(toOrigin(a1, b1)));
+  return z => fromOrigin(a2, cmul(rot, toOrigin(a1, z)));
+}
+function toUHP(w){ return cdiv(Cx(-w.im, 1 + w.re), Cx(1 - w.re, -w.im)); }   // i(1+w)/(1-w)
+function toDisk(z){ return cdiv(Cx(z.re, z.im - 1), Cx(z.re, z.im + 1)); }      // (z-i)/(z+i)
+function klein(w){ const s = 2 / (1 + w.re * w.re + w.im * w.im); return [w.re * s, w.im * s]; }
+
+/* Moebius maps of the disk as complex 2x2 matrices [ar, ai, br, bi, cr, ci, dr, di]: w -> (aw+b)/(cw+d) */
+const MI = [1, 0, 0, 0, 0, 0, 1, 0];
+function mmul(M, N){
+  const o = new Array(8);
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++){
+    const a1r = M[r * 4], a1i = M[r * 4 + 1], a2r = M[r * 4 + 2], a2i = M[r * 4 + 3];
+    const b1r = N[c * 2], b1i = N[c * 2 + 1], b2r = N[4 + c * 2], b2i = N[4 + c * 2 + 1];
+    o[r * 4 + c * 2] = a1r * b1r - a1i * b1i + a2r * b2r - a2i * b2i;
+    o[r * 4 + c * 2 + 1] = a1r * b1i + a1i * b1r + a2r * b2i + a2i * b2r;
+  }
+  return mnorm(o);
+}
+function mnorm(M){
+  const dr = M[0] * M[6] - M[1] * M[7] - (M[2] * M[4] - M[3] * M[5]);
+  const di = M[0] * M[7] + M[1] * M[6] - (M[2] * M[5] + M[3] * M[4]);
+  const r = Math.sqrt(Math.hypot(dr, di)), t = -Math.atan2(di, dr) / 2;
+  const cr = Math.cos(t) / r, ci = Math.sin(t) / r;
+  const o = new Array(8);
+  for (let k = 0; k < 8; k += 2){ o[k] = M[k] * cr - M[k + 1] * ci; o[k + 1] = M[k] * ci + M[k + 1] * cr; }
+  return o;
+}
+function minv(M){ return [M[6], M[7], -M[2], -M[3], -M[4], -M[5], M[0], M[1]]; }
+function mapply(M, w){
+  const nr = M[0] * w.re - M[1] * w.im + M[2], ni = M[0] * w.im + M[1] * w.re + M[3];
+  const dr = M[4] * w.re - M[5] * w.im + M[6], di = M[4] * w.im + M[5] * w.re + M[7];
+  const d = dr * dr + di * di;
+  return {re: (nr * dr + ni * di) / d, im: (ni * dr - nr * di) / d};
+}
+function mToOrigin(p){ return [1, 0, -p.re, -p.im, -p.re, p.im, 1, 0]; }
+function mFromOrigin(p){ return [1, 0, p.re, p.im, p.re, -p.im, 1, 0]; }
+function mRot(u){ return [u.re, u.im, 0, 0, 0, 0, 1, 0]; }
+function mIsometry(a1, b1, a2, b2){
+  const rot = cdiv(cunit(toOrigin(a2, b2)), cunit(toOrigin(a1, b1)));
+  return mmul(mFromOrigin(a2), mmul(mRot(rot), mToOrigin(a1)));
+}
+const MK = [1, 0, 0, -1, 1, 0, 0, 1], MKI = [0, 1, 0, 1, -1, 0, 1, 0];      // Cayley z->(z-i)/(z+i) and back
+function mUhpScale(lambda, x0){ return mmul(MK, mmul([lambda, 0, x0 * (1 - lambda), 0, 0, 0, 1, 0], MKI)); }
+
+/* =================================================================== the tiles */
+function paramRange(n){
+  if (n <= 4) return [0.1, 0.85];
+  return [(TAU - PI / 10) / (3 * n + 1), TAU / (3 * n + 1)];
+}
+function smallTile(gamma){
+  const beta = (TAU - 7 * gamma) / 12;
+  const h = Math.acosh(Math.cos(beta) / Math.sin(gamma / 2));
+  const m = Math.acosh(Math.cos(gamma / 2) / Math.sin(beta));
+  const rA = Math.tanh(h / 2), rB = Math.tanh(m / 2);
+  const shape = [Cx(-rA), Cx(0, -rB), Cx(rA), Cx(0, rB)];                 // A, C, D, B (counterclockwise)
+  const sp = {k: 4, shape, types: [0, 1, 0, 1], recipe: [7, 6], angle: [gamma, 2 * beta], names: ['A', 'C', 'D', 'B'],
+    gamma, beta, h, m, param: gamma};
+  sp.side = dist(shape[0], shape[1]);
+  sp.measured = polygonAngles(shape);
+  return sp;
+}
+function regularNgon(n, theta){
+  const R = Math.acosh(1 / Math.tan(PI / n) / Math.tan(theta / 2));
+  const rho = Math.tanh(R / 2), start = -PI / 2 + PI / n, V = [];
+  for (let k = 0; k < n; k++) V.push(cscale(cexp(start + TAU * k / n), rho));
+  return V;
+}
+function moveA3A4(V, phi){
+  const s = dist(V[0], V[1]), A2 = V[1], A5 = V[4];
+  const u = cunit(toOrigin(A2, A5));
+  const A3 = fromOrigin(A2, cscale(cmul(u, cexp(-phi)), Math.tanh(s / 2)));
+  const d = dist(A3, A5);
+  if (d >= 2 * s) return null;
+  const M = pointTowards(A3, A5, d / 2), hgt = Math.acosh(Math.cosh(s) / Math.cosh(d / 2));
+  const r = cunit(toOrigin(M, A5)), side2 = sideOf(A3, A5, A2);
+  let A4 = null;
+  for (const sg of [1, -1]){
+    const c = fromOrigin(M, cscale(cmul(r, Cx(0, sg)), Math.tanh(hgt / 2)));
+    if (sideOf(A3, A5, c) !== side2){ A4 = c; break; }
+  }
+  const W = V.slice(); W[2] = A3; W[3] = A4;
+  return W;
+}
+function polygonAngles(V){ const n = V.length; return V.map((v, i) => angleAt(v, V[(i - 1 + n) % n], V[(i + 1) % n])); }
+function largeTile(n, theta){
+  const V0 = regularNgon(n, theta), phi0 = angleAt(V0[1], V0[4], V0[2]);
+  const excess = phi => { const W = moveA3A4(V0, phi); if (!W) return NaN; const a = polygonAngles(W); return 4 * a[0] + 3 * a.slice(1).reduce((x, y) => x + y, 0) - TAU; };
+  let lo = null, hi = phi0;
+  for (let k = 1; k < 400; k++){ const phi = phi0 * (1 - k / 400); if (excess(phi) > 0){ lo = phi; break; } hi = phi; }
+  if (lo === null) throw new Error('no deformation found');
+  for (let it = 0; it < 80; it++){ const mid = (lo + hi) / 2; if (excess(mid) > 0) lo = mid; else hi = mid; }
+  const phi = (lo + hi) / 2, V = moveA3A4(V0, phi), a = polygonAngles(V);
+  const recipe = [4], types = [];
+  for (let k = 1; k < n; k++) recipe.push(3);
+  for (let k = 0; k < n; k++) types.push(k);
+  const sp = {k: n, shape: V, types, recipe, angle: a, names: types.map(k => 'A' + (k + 1)), theta, phi, phi0, regular: V0, param: theta};
+  sp.side = dist(V[0], V[1]);
+  sp.measured = a;
+  sp.path = t => moveA3A4(V0, phi0 + (phi - phi0) * t);
+  return sp;
+}
+
+/* =================================================================== growth (proof of Proposition 2) */
+function cornerOrder(need){
+  const left = need.slice(), out = [];
+  let t = 0; for (let s = 0; s < left.length; s++) if (left[s] > left[t]) t = s;
+  let total = left.reduce((x, y) => x + y, 0);
+  while (total > 0){
+    if (!left[t]) t = left.findIndex(x => x > 0);
+    out.push(t); left[t]--; total--;
+    const o = left.findIndex((x, s) => s !== t && x > 0);
+    if (o >= 0) t = o;
+  }
+  return out;
+}
+function newVertex(pos){ return {pos, corners: [], cring: [], inc: [], id: -1}; }
+function startTile(spec){
+  const objs = spec.shape.map(newVertex);
+  objs.forEach((v, k) => { v.corners.push(spec.types[k]); v.cring.push(0); });
+  const P = {spec, tiles: [{pos: spec.shape.slice(), objs, ring: 0}], rings: 0, closing: [], verts: objs.slice(), bnds: []};
+  const k = objs.findIndex(v => v.corners.length === 1);
+  P.boundary = objs.slice(k + 1).concat(objs.slice(0, k + 1));
+  P.bnds.push(P.boundary);
+  return P;
+}
+function grow(patch){
+  const spec = patch.spec, shape = spec.shape, types = spec.types, n = shape.length;
+  const bnd = patch.boundary, m = bnd.length, ring = patch.rings + 1;
+  const byType = []; types.forEach((t, c) => { if (byType[t] === undefined) byType[t] = c; });
+  const chains = [];
+  let wPrev = null, uFirst = null, worst = 0;
+  for (let i = 0; i < m; i++){
+    const P = bnd[i], start = i === 0 ? bnd[m - 1] : wPrev, end = i === m - 1 ? uFirst : bnd[i + 1];
+    const need = spec.recipe.slice();
+    for (const t of P.corners) need[t]--;
+    if (Math.min.apply(null, need) < 0) throw new Error('too many corners at a vertex');
+    const todo = cornerOrder(need), fresh = [];
+    let R = start, chain = [];
+    for (let j = 0; j < todo.length; j++){
+      const c = byType[todo[j]], last = j === todo.length - 1;
+      let pos;
+      if (last){      // anchored on the far side, so errors are not handed on along the boundary
+        pos = shape.map(isometry(shape[c], shape[(c - 1 + n) % n], P.pos, end.pos));
+        const err = dist(pos[(c + 1) % n], R.pos);
+        if (err > worst) worst = err;
+      } else pos = shape.map(isometry(shape[c], shape[(c + 1) % n], P.pos, R.pos));
+      const objs = new Array(n);
+      objs[c] = P; objs[(c + 1) % n] = R;
+      for (let d = 2; d < n; d++){
+        const k = (c + d) % n;
+        if (last && k === (c - 1 + n) % n) objs[k] = end;
+        else { objs[k] = newVertex(pos[k]); patch.verts.push(objs[k]); }
+      }
+      for (let k = 0; k < n; k++){ objs[k].corners.push(types[k]); objs[k].cring.push(ring); }
+      patch.tiles.push({pos, objs, ring});
+      fresh.push({objs, c});
+      for (let d = (j === 0 ? 1 : 2); d < n; d++) chain.push(objs[(c + d) % n]);
+      R = objs[(c - 1 + n) % n];
+    }
+    if (i === 0) uFirst = fresh[0].objs[(fresh[0].c + 2) % n];
+    const lf = fresh[fresh.length - 1];
+    wPrev = lf.objs[(lf.c - 2 + n) % n];
+    chains.push(chain.slice(1, -1));
+  }
+  patch.boundary = [].concat.apply([], chains);
+  patch.bnds.push(patch.boundary);
+  patch.rings = ring;
+  patch.closing.push(worst);
+}
+
+/* After growing: indices, a point-location grid in the Klein model, counts and checks. */
+const GRID = 160;
+function prepare(P){
+  const spec = P.spec, n = spec.shape.length, full = spec.recipe.reduce((a, b) => a + b, 0);
+  P.full = full;
+  P.verts.forEach((v, i) => { v.id = i; });
+  P.tiles.forEach((t, ti) => {
+    t.objs.forEach((v, k) => v.inc.push([ti, k]));
+    t.centre = pointTowards(t.pos[0], t.pos[2], dist(t.pos[0], t.pos[2]) / 2);
+    t.kl = t.pos.map(klein);
+  });
+  P.grid = new Array(GRID * GRID);
+  const cell = x => Math.max(0, Math.min(GRID - 1, Math.floor((x + 1) / 2 * GRID)));
+  P.tiles.forEach((t, ti) => {
+    let x0 = 2, x1 = -2, y0 = 2, y1 = -2;
+    for (const k of t.kl){ x0 = Math.min(x0, k[0]); x1 = Math.max(x1, k[0]); y0 = Math.min(y0, k[1]); y1 = Math.max(y1, k[1]); }
+    for (let i = cell(x0); i <= cell(x1); i++) for (let j = cell(y0); j <= cell(y1); j++){
+      const c = i * GRID + j; (P.grid[c] || (P.grid[c] = [])).push(ti);
+    }
+  });
+  P.cell = cell;
+  // check: every interior vertex has angle sum 2 pi
+  let interior = 0, worstSum = 0;
+  for (const v of P.verts) if (v.corners.length === full){
+    interior++; const s = v.corners.reduce((a, t) => a + spec.angle[t], 0); worstSum = Math.max(worstSum, Math.abs(s - TAU));
+  }
+  P.check = {interior, worstSum};
+  // counts per patch Omega_k (k = 1 .. rings+1)
+  P.counts = [];
+  for (let r = 0; r <= P.rings; r++){
+    const N = P.tiles.filter(t => t.ring <= r).length;
+    let V = 0, onB = 0; const bc = new Array(spec.recipe.length).fill(0);
+    for (const v of P.verts){
+      let cnt = 0; const ty = [];
+      for (let i = 0; i < v.cring.length; i++) if (v.cring[i] <= r){ cnt++; ty.push(v.corners[i]); }
+      if (!cnt) continue;
+      if (cnt === full) V++; else { onB++; for (const t of ty) bc[t]++; }
+    }
+    P.counts.push({k: r + 1, N, V, onB, bc});
+  }
+  // vertices deep inside: interior already in Omega_{rings} (so the test has a full ring around them)
+  P.deep = P.verts.filter(v => v.cring.filter(r => r <= P.rings - 1).length === full);
+  return P;
+}
+function locate(P, w){
+  const k = klein(w), c = P.grid[P.cell(k[0]) * GRID + P.cell(k[1])];
+  if (!c) return -1;
+  for (const ti of c){
+    const kl = P.tiles[ti].kl, n = kl.length; let inside = true;
+    for (let i = 0; i < n; i++){
+      const a = kl[i], b = kl[(i + 1) % n];
+      if ((b[0] - a[0]) * (k[1] - a[1]) - (b[1] - a[1]) * (k[0] - a[0]) < -1e-12){ inside = false; break; }
+    }
+    if (inside) return ti;
+  }
+  return -1;
+}
+
+/* =================================================================== state */
+const STEPS = [
+  {short: 'Tile', title: 'The tile'},
+  {short: 'Angles', title: 'Angles and the recipe'},
+  {short: 'One vertex', title: 'Every vertex looks the same'},
+  {short: 'Round 1', title: 'Round 1'},
+  {short: 'Round 2', title: 'Round 2'},
+  {short: 'Round 3', title: 'Round 3'},
+  {short: 'Corners', title: 'Why it is aperiodic: counting corners'},
+  {short: 'Symmetry', title: 'Looking the same is not a symmetry'}
+];
+const PRESETS = {4: [0.3, 0.5, 0.7], 3: [0.3, 0.5, 0.7], 5: [0.375, 0.383, 0.39], 6: [0.316, 0.322, 0.329]};
+const st = {n: 4, param: {3: 0.5, 4: 0.5, 5: 0.383, 6: 0.322}, model: 'uhp', step: 1,
+  V: MI, cam: null, W: 0, H: 0, dpr: 1, hover: null, drag: null, anim: null, reveal: null, morph: null,
+  sym: null, pickNext: 'u'};
+const cache = new Map();
+let P = null;                    // the current patch
+let C = {};
+
+function maxRounds(n){ return n <= 4 ? 3 : 2; }
+function patchFor(n, param){
+  const key = (n <= 4 ? 4 : n) + ':' + param;
+  if (cache.has(key)) return cache.get(key);
+  const spec = n <= 4 ? smallTile(param) : largeTile(n, param);
+  const Q = startTile(spec);
+  const t0 = performance.now();
+  for (let r = 0; r < maxRounds(n); r++) grow(Q);
+  prepare(Q);
+  Q.ms = performance.now() - t0;
+  if (cache.size > 6) cache.delete(cache.keys().next().value);
+  cache.set(key, Q);
+  return Q;
+}
+
+/* =================================================================== canvas, camera, view */
+const cv = $('#cv'), ctx = cv.getContext('2d'), stageEl = $('#stage'), tipEl = $('#tip');
+function readColours(){
+  const cs = getComputedStyle(document.documentElement);
+  ['ink', 'muted', 'line', 'soft', 'accent', 'red', 'blue', 'amber', 'good', 'warn', 'plane', 'outside', 'edge', 'dust',
+   'fill0', 'fill1', 'fill2', 'fill3', 'tint', 'base', 'base2', 'on-base', 'surface', 'raise'].forEach(k => { C[k.replace('-', '_')] = cs.getPropertyValue('--' + k).trim(); });
+}
+function resize(){
+  const r = stageEl.getBoundingClientRect();
+  st.W = Math.max(200, r.width); st.H = Math.max(200, r.height); st.dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(st.W * st.dpr); cv.height = Math.round(st.H * st.dpr);
+  st.cam = fitCamera(st.step);
+  requestDraw();
+}
+// half-plane camera: screen x = Px + S x, screen y = H - (Py + S y)
+function camFor(x0, x1, y1){
+  const bottom = 28, pad = 14;
+  const S = Math.min((st.W - 2 * pad) / (x1 - x0), (st.H - bottom - pad) / y1);
+  return {S, Px: st.W / 2 - S * (x0 + x1) / 2, Py: bottom};
+}
+function baseTileBox(early){
+  // the first tile under the default view, sampled along its edges (steps 1-2: the triangle for
+  // n = 3, and the regular polygon as well for n >= 5)
+  const M = defaultView(1), s = P.spec;
+  const polys = [early && st.n === 3 ? [s.shape[0], s.shape[1], s.shape[3]] : s.shape];
+  if (early && st.n >= 5) polys.push(s.regular);
+  let x0 = 1e9, x1 = -1e9, y1 = 0;
+  for (const poly of polys) for (let i = 0; i < poly.length; i++){
+    const p = poly[i], q = poly[(i + 1) % poly.length], d = dist(p, q);
+    for (let t = 0; t <= 24; t++){
+      const z = toUHP(mapply(M, pointTowards(p, q, d * t / 24)));
+      x0 = Math.min(x0, z.re); x1 = Math.max(x1, z.re); y1 = Math.max(y1, z.im);
+    }
+  }
+  return {x0, x1, y1};
+}
+function fitCamera(step){
+  if (!P || !st.W) return null;
+  const b = baseTileBox(step <= 2), aspect = st.W / st.H;
+  if (step <= 2){
+    const cx = (b.x0 + b.x1) / 2, hw = Math.max((b.x1 - b.x0) * 0.62, b.y1 * 1.14 * aspect / 2 * 0.98);
+    return camFor(cx - hw, cx + hw, b.y1 * 1.12);
+  }
+  if (step === 3) return camFor(-2.9 * Math.max(1, aspect * 0.75), 2.9 * Math.max(1, aspect * 0.75), 4.2);
+  if (step === 8 && st.sym && st.sym.x0){ const x0 = st.sym.x0, top = Math.max(1.5 * x0, 2.2), hw = Math.max(1.7 * x0, top * aspect / 2); return camFor(-hw, hw, top); }
+  const top = st.n <= 4 ? b.y1 * 1.3 : b.y1 * 2.4;
+  const hw = Math.max(top * aspect / 2, (b.x1 - b.x0) * 0.8);
+  return camFor(-hw, hw, top);
+}
+function upright(){        // n >= 5: rotate so that A3, A4 point to 1 in the disk (to infinity in the half-plane)
+  const s = P.spec.shape; return mRot(cexp(-carg({re: s[2].re + s[3].re, im: s[2].im + s[3].im})));
+}
+function defaultView(step){
+  if (step === 3 && st.centreVertex) return centreOn(st.centreVertex);
+  if (step === 8 && st.sym && st.sym.view) return st.sym.view;
+  return st.n <= 4 ? MI : upright();
+}
+function centreOn(v){
+  // v to the centre; for a vertex of the first tile keep the diagonal through it pointing up
+  const M = mToOrigin(v.pos);
+  const t0 = P.tiles[0], k = t0.objs.indexOf(v);
+  const q = k >= 0 ? t0.pos[(k + 2) % t0.pos.length] : (v.pos.re * v.pos.re + v.pos.im * v.pos.im > 1e-12 ? Cx(0) : Cx(0.1));
+  const dir = carg(mapply(M, q));
+  const want = st.model === 'uhp' ? 0 : PI / 2;      // disk direction 0 = up in the half-plane
+  return mmul(mRot(cexp(want - dir)), M);
+}
+
+// view-space disk point -> screen
+let SX = 0, SY = 0;
+function toScreen(w){
+  if (st.model === 'disk'){ const d = diskGeom(); SX = d.Cx + d.R * w.re; SY = d.Cy - d.R * w.im; return; }
+  const den = (1 - w.re) * (1 - w.re) + w.im * w.im;
+  const zr = -2 * w.im / den, zi = (1 - w.re * w.re - w.im * w.im) / den;
+  SX = st.cam.Px + st.cam.S * zr; SY = st.H - (st.cam.Py + st.cam.S * zi);
+}
+function fromScreen(x, y){       // screen -> view-space disk point (null outside the plane)
+  if (st.model === 'disk'){
+    const d = diskGeom(), w = Cx((x - d.Cx) / d.R, (d.Cy - y) / d.R);
+    return w.re * w.re + w.im * w.im < 0.999999 ? w : null;
+  }
+  const z = Cx((x - st.cam.Px) / st.cam.S, (st.H - y - st.cam.Py) / st.cam.S);
+  return z.im > 1e-9 ? toDisk(z) : null;
+}
+function diskGeom(){ const pad = st.W < 520 ? 16 : 26; return {Cx: st.W / 2, Cy: st.H / 2, R: Math.max(40, Math.min(st.W, st.H) / 2 - pad)}; }
+
+/* =================================================================== drawing tiles */
+const BIG = 4e4;
+function traceGeoPoly(path, W, Z, S){
+  // W: view-space disk points, Z: half-plane points (or null), S: screen points [x, y]
+  const n = W.length;
+  let huge = false;
+  for (const s of S) if (Math.abs(s[0]) > BIG || Math.abs(s[1]) > BIG){ huge = true; break; }
+  path.moveTo(clampB(S[0][0]), clampB(S[0][1]));
+  for (let i = 0; i < n; i++){
+    const j = (i + 1) % n;
+    if (huge){ sampledEdge(path, W[i], W[j]); continue; }
+    geoEdge(path, W[i], W[j], Z ? Z[i] : null, Z ? Z[j] : null, S[i], S[j]);
+  }
+  path.closePath();
+}
+function clampB(v){ return Math.max(-BIG * 4, Math.min(BIG * 4, v)); }
+function sampledEdge(path, p, q){
+  const d = dist(p, q);
+  for (let t = 1; t <= 40; t++){ toScreen(pointTowards(p, q, d * t / 40)); path.lineTo(clampB(SX), clampB(SY)); }
+}
+function geoEdge(path, p, q, zp, zq, sp, sq){
+  let cx, cy, r;
+  if (st.model === 'disk'){
+    const det = p.re * q.im - p.im * q.re;
+    if (Math.abs(det) < 1e-10){ path.lineTo(sq[0], sq[1]); return; }
+    const e1 = (1 + p.re * p.re + p.im * p.im) / 2, e2 = (1 + q.re * q.re + q.im * q.im) / 2;
+    const ccx = (e1 * q.im - e2 * p.im) / det, ccy = (p.re * e2 - q.re * e1) / det;
+    const rr = Math.sqrt(Math.max(0, ccx * ccx + ccy * ccy - 1));
+    const d = diskGeom(); cx = d.Cx + d.R * ccx; cy = d.Cy - d.R * ccy; r = d.R * rr;
+  } else {
+    const dx = zq.re - zp.re;
+    if (Math.abs(dx) < 1e-12 * (Math.abs(zp.re) + Math.abs(zq.re) + zp.im + zq.im)){ path.lineTo(sq[0], sq[1]); return; }
+    const c = (zq.re * zq.re + zq.im * zq.im - zp.re * zp.re - zp.im * zp.im) / (2 * dx);
+    const rr = Math.hypot(zp.re - c, zp.im);
+    cx = st.cam.Px + st.cam.S * c; cy = st.H - st.cam.Py; r = st.cam.S * rr;
+  }
+  if (!(r < 2e5)){ path.lineTo(sq[0], sq[1]); return; }
+  const a0 = Math.atan2(sp[1] - cy, sp[0] - cx);
+  let dl = Math.atan2(sq[1] - cy, sq[0] - cx) - a0;
+  while (dl > PI) dl -= TAU; while (dl < -PI) dl += TAU;
+  path.arc(cx, cy, r, a0, a0 + dl, dl < 0);
+}
+// the pieces to draw: n = 3 cuts every rhombus [A, C, D, B] into ABC and DCB
+function piecesOf(t){
+  if (st.n !== 3) return [{idx: t.pos.map((_, i) => i), kind: 0}];
+  return [{idx: [0, 1, 3], kind: 0}, {idx: [2, 3, 1], kind: 1}];
+}
+function project(t, M){
+  const n = t.pos.length, W = new Array(n), Z = st.model === 'uhp' ? new Array(n) : null, S = new Array(n);
+  let x0 = 1e18, x1 = -1e18, y0 = 1e18, y1 = -1e18;
+  for (let k = 0; k < n; k++){
+    const w = mapply(M, t.pos[k]); W[k] = w;
+    if (Z) Z[k] = toUHP(w);
+    toScreen(w); S[k] = [SX, SY];
+    x0 = Math.min(x0, SX); x1 = Math.max(x1, SX); y0 = Math.min(y0, SY); y1 = Math.max(y1, SY);
+  }
+  return {W, Z, S, box: [x0, y0, x1, y1], px: Math.max(x1 - x0, y1 - y0)};
+}
+function visible(pr){
+  const b = pr.box, m = Math.min(pr.px / 2, 1e6) + 2;
+  return pr.px >= 0.7 && b[2] > -m && b[0] < st.W + m && b[3] > -m && b[1] < st.H + m;
+}
+function lineW(px){ return px < 3 ? 0 : px < 8 ? 0.35 : px < 24 ? 0.55 : px < 70 ? 0.8 : px < 180 ? 1.05 : 1.35; }
+
+function tileFill(t, ti, kind){
+  const step = st.step;
+  if (step === 3){
+    const v = st.centreVertex, k = v ? t.objs.indexOf(v) : -1;
+    if (k < 0) return C.dust;
+    if (st.n === 3){
+      // the halves at the centre: kind 0 = P = ABC (corners A, C, B), kind 1 = DCB (corners D, C, B)
+      const own = kind === 0 ? [0, 1, 3] : [2, 3, 1];
+      return own.indexOf(k) >= 0 ? (kind === 0 ? C.base : C.base2) : C.dust;
+    }
+    return P.spec.types[k] === 0 ? C.base : C.base2;
+  }
+  if (step === 7) return t.ring === 0 ? C.tint : C.dust;
+  if (step === 8) return C.dust;
+  if (st.n === 3) return t.ring === 0 ? (kind ? C.base2 : C.base) : (kind ? C.fill1 : C.fill0);
+  return t.ring === 0 ? C.base : C['fill' + ((t.ring - 1) % 4)];
+}
+function ringsShown(){ const s = st.step; return s <= 2 ? 0 : s === 3 ? Math.min(1, P.rings) : s <= 6 ? Math.min(s - 3, P.rings) : P.rings; }
+
+function drawTiles(M, now){
+  const rmax = ringsShown();
+  const fills = new Map(), strokes = new Map();
+  let drawn = 0;
+  const R = st.reveal, revealRing = R ? R.ring : -1;
+  let firstOfRing = -1, nRing = 0;
+  if (R){ firstOfRing = P.tiles.findIndex(t => t.ring === revealRing); nRing = P.tiles.filter(t => t.ring === revealRing).length; }
+  const tiles = P.tiles;
+  for (let ti = 0; ti < tiles.length; ti++){
+    const t = tiles[ti];
+    if (t.ring > rmax) break;
+    let alpha = 1;
+    if (R && t.ring === revealRing){
+      const u = (ti - firstOfRing) / Math.max(1, nRing);
+      alpha = Math.max(0, Math.min(1, ((now - R.t0) / R.dur - u * 0.85) / 0.15));
+      if (alpha <= 0) continue;
+      alpha = Math.round(alpha * 10) / 10;
+    }
+    const pr = project(t, M);
+    if (!visible(pr)) continue;
+    drawn++;
+    for (const pc of piecesOf(t)){
+      const W = pc.idx.map(i => pr.W[i]), Z = pr.Z ? pc.idx.map(i => pr.Z[i]) : null, S = pc.idx.map(i => pr.S[i]);
+      const path = new Path2D(); traceGeoPoly(path, W, Z, S);
+      const fk = tileFill(t, ti, pc.kind) + '|' + alpha;
+      (fills.get(fk) || fills.set(fk, new Path2D()).get(fk)).addPath(path);
+      const lw = lineW(pr.px) + '|' + alpha;
+      (strokes.get(lw) || strokes.set(lw, new Path2D()).get(lw)).addPath(path);
+    }
+  }
+  for (const [k, p] of fills){ const [col, a] = k.split('|'); ctx.globalAlpha = +a; ctx.fillStyle = col; ctx.fill(p); }
+  ctx.strokeStyle = C.edge; ctx.lineJoin = 'round';
+  for (const [k, p] of strokes){ const [lw, a] = k.split('|').map(Number); if (!lw) continue; ctx.globalAlpha = a * (lw < 0.5 ? 0.55 : 1); ctx.lineWidth = lw; ctx.stroke(p); }
+  ctx.globalAlpha = 1;
+  return drawn;
+}
+function geoPathOf(points, M, closed){
+  const W = points.map(p => mapply(M, p)), Z = st.model === 'uhp' ? W.map(toUHP) : null;
+  const S = W.map(w => { toScreen(w); return [SX, SY]; });
+  const path = new Path2D();
+  if (closed){ traceGeoPoly(path, W, Z, S); return path; }
+  path.moveTo(S[0][0], S[0][1]);
+  for (let i = 0; i + 1 < W.length; i++) geoEdge(path, W[i], W[i + 1], Z ? Z[i] : null, Z ? Z[i + 1] : null, S[i], S[i + 1]);
+  return path;
+}
+
+/* =================================================================== labels on the canvas */
+const FM = '"STIX Two Text", "Times New Roman", serif';
+function label(name, x, y, size, color, align, halo){
+  // name like 'A', 'A3', 'M = i': a letter, an optional subscript, an optional tail
+  const m = /^([A-Za-z])(\d*)(.*)$/.exec(name) || [name, name, '', ''];
+  ctx.font = 'italic ' + size + 'px ' + FM; const w1 = ctx.measureText(m[1]).width;
+  ctx.font = (size * 0.7) + 'px ' + FM; const w2 = m[2] ? ctx.measureText(m[2]).width + 1 : 0;
+  ctx.font = size + 'px ' + FM; const w3 = m[3] ? ctx.measureText(m[3]).width : 0;
+  const w = w1 + w2 + w3;
+  let x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2;
+  const by = y + size * 0.33;
+  const parts = [[m[1], 'italic ' + size + 'px ' + FM, x0, by], [m[2], (size * 0.7) + 'px ' + FM, x0 + w1 + 1, by + size * 0.25], [m[3], size + 'px ' + FM, x0 + w1 + w2, by]];
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+  for (const pass of [0, 1]){
+    for (const [t, f, px, py] of parts){
+      if (!t) continue;
+      ctx.font = f;
+      if (pass === 0){ if (halo === null) continue; ctx.strokeStyle = halo || C.plane; ctx.lineWidth = 3.4; ctx.strokeText(t, px, py); }
+      else { ctx.fillStyle = color; ctx.fillText(t, px, py); }
+    }
+  }
+}
+function text(s, x, y, size, color, align, font){
+  ctx.font = (font || '') + size + 'px ' + FM; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.strokeStyle = C.plane; ctx.lineWidth = 3.4; ctx.strokeText(s, x, y);
+  ctx.fillStyle = color; ctx.fillText(s, x, y);
+}
+function dot(x, y, r, col){ ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function scr(w){ toScreen(w); return [SX, SY]; }
+
+/* =================================================================== overlays per step */
+function drawBaseTile(M, now){
+  const s = P.spec, n = s.shape.length;
+  let shape = s.shape;
+  if (st.morph && st.n >= 5){
+    const u = Math.min(1, (now - st.morph.t0) / st.morph.dur), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    shape = s.path(e) || s.shape;
+  }
+  if (st.n >= 5){
+    ctx.setLineDash([6, 5]); ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2;
+    ctx.stroke(geoPathOf(s.regular, M, true)); ctx.setLineDash([]);
+  }
+  if (st.n <= 4){
+    const half = [shape[0], shape[1], shape[3]], other = [shape[2], shape[3], shape[1]];
+    ctx.fillStyle = st.n === 3 ? C.base : C.base; ctx.fill(geoPathOf(half, M, true));
+    ctx.fillStyle = st.n === 3 ? C.dust : C.base; ctx.fill(geoPathOf(other, M, true));
+    ctx.strokeStyle = C.edge; ctx.lineWidth = 1.8;
+    ctx.stroke(geoPathOf(st.n === 3 ? half : shape, M, true));
+    if (st.n === 3){ ctx.setLineDash([5, 4]); ctx.lineWidth = 1.1; ctx.stroke(geoPathOf(other, M, true)); ctx.setLineDash([]); }
+    // the diagonals AD and BC, and the centre M
+    if (st.n === 4){
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = C.plane; ctx.lineWidth = 1.1;
+      ctx.stroke(geoPathOf([shape[0], shape[2]], M, false)); ctx.stroke(geoPathOf([shape[1], shape[3]], M, false));
+      ctx.setLineDash([]);
+    }
+  } else {
+    ctx.fillStyle = C.tint; const p = geoPathOf(shape, M, true); ctx.fill(p);
+    ctx.strokeStyle = C.edge; ctx.lineWidth = 1.8; ctx.stroke(p);
+    // arrows: where A3, A4 started and where they are now
+    for (const k of [2, 3]){
+      const a = scr(mapply(M, s.regular[k])), b = scr(mapply(M, shape[k]));
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (L < 8) continue;
+      const dx = (b[0] - a[0]) / L, dy = (b[1] - a[1]) / L;
+      ctx.strokeStyle = C.red; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0] - dx * 4, b[1] - dy * 4); ctx.stroke();
+      ctx.fillStyle = C.red; ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0] - dx * 11 - dy * 5, b[1] - dy * 11 + dx * 5); ctx.lineTo(b[0] - dx * 11 + dy * 5, b[1] - dy * 11 - dx * 5); ctx.fill();
+    }
+  }
+  // vertex dots and labels, pushed away from the centre of the tile
+  const ctr = st.n <= 4 ? Cx(0) : Cx(0);
+  const cs = scr(mapply(M, ctr));
+  const placed = [];
+  for (let k = 0; k < n; k++){
+    const p = scr(mapply(M, shape[k]));
+    dot(p[0], p[1], 3.6, st.n >= 5 && (k === 2 || k === 3) ? C.red : C.ink);
+    let dx = p[0] - cs[0], dy = p[1] - cs[1]; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    let lx = p[0] + dx * 16, ly = p[1] + dy * 16;
+    if (st.model === 'uhp' && st.H - st.cam.Py - p[1] < 22){ lx = p[0]; ly = st.H - st.cam.Py + 13; dx = 0; }
+    if (placed.some(q => Math.hypot(q[0] - lx, q[1] - ly) < 18)) continue;
+    placed.push([lx, ly]);
+    label(s.names[k], lx, ly, st.W < 520 ? 15 : 17, C.ink, Math.abs(dx) < 0.4 ? 'center' : dx > 0 ? 'left' : 'right');
+  }
+  if (st.n <= 4){
+    dot(cs[0], cs[1], 3.2, st.n === 3 ? C.ink : C.on_base);
+    label(st.model === 'uhp' ? 'M = i' : 'M = 0', cs[0] + 9, cs[1] - 12, st.W < 520 ? 14 : 16, st.n === 3 ? C.ink : C.on_base, 'left', st.n === 3 ? undefined : null);
+  }
+}
+function drawAngles(M){
+  const s = P.spec, shape = s.shape, n = shape.length;
+  const idx = st.n === 3 ? [0, 1, 3] : shape.map((_, i) => i);
+  const poly = idx.map(i => shape[i]);
+  const ang = st.n === 3 ? [s.gamma, s.beta, s.beta] : s.measured;
+  const names = st.n === 3 ? ['γ', 'β', 'β'] : st.n === 4 ? ['γ', '2β', 'γ', '2β'] : shape.map((_, k) => 'α' + '₁₂₃₄₅₆₇₈'[k]);
+  const m = poly.length;
+  for (let k = 0; k < m; k++){
+    const p = poly[k], a = poly[(k - 1 + m) % m], b = poly[(k + 1) % m];
+    const ps = scr(mapply(M, p));
+    const ua = scr(mapply(M, pointTowards(p, a, 1e-4))), ub = scr(mapply(M, pointTowards(p, b, 1e-4)));
+    const t1 = Math.atan2(ua[1] - ps[1], ua[0] - ps[0]), t2 = Math.atan2(ub[1] - ps[1], ub[0] - ps[0]);
+    let d = t2 - t1; while (d > PI) d -= TAU; while (d < -PI) d += TAU;
+    const na = scr(mapply(M, a)), nb = scr(mapply(M, b));
+    const local = Math.min(Math.hypot(na[0] - ps[0], na[1] - ps[1]), Math.hypot(nb[0] - ps[0], nb[1] - ps[1]));
+    const r = Math.max(10, Math.min(30, local * 0.22));
+    ctx.fillStyle = C.amber; ctx.globalAlpha = 0.28;
+    ctx.beginPath(); ctx.moveTo(ps[0], ps[1]); ctx.arc(ps[0], ps[1], r, t1, t1 + d, d < 0); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1; ctx.strokeStyle = C.amber; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(ps[0], ps[1], r, t1, t1 + d, d < 0); ctx.stroke();
+    if (local < 75) continue;
+    const mid = t1 + d / 2, lr = r + 22;
+    text(names[k] + ' = ' + (ang[k] * DEG).toFixed(2) + '°', ps[0] + Math.cos(mid) * lr * 1.25, ps[1] + Math.sin(mid) * lr, st.W < 520 ? 12 : 13.5, C.ink, 'center');
+  }
+}
+function drawBoundary(M, r){
+  // the boundary of Omega_{r+1}, as a closed geodesic polygon through its boundary vertices
+  const b = P.bnds[r]; if (!b) return;
+  const path = geoPathOf(b.map(v => v.pos), M, true);
+  ctx.strokeStyle = C.plane; ctx.lineWidth = 4.5; ctx.stroke(path);
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 2.2; ctx.stroke(path);
+}
+function drawCornerDots(M){
+  const s = P.spec;
+  const big = st.model === 'disk' ? diskGeom().R : null;
+  for (const t of P.tiles){
+    const pr = project(t, M);
+    if (pr.px < 26 || !visible(pr)) continue;
+    const ids = st.n === 3 ? [[0, 1, 3, 0], [2, 3, 1, 1]] : [t.pos.map((_, i) => i)];
+    for (const grp of ids){
+      const idx = st.n === 3 ? grp.slice(0, 3) : grp;
+      let cen = t.centre;
+      if (st.n === 3){ const a = t.pos[idx[0]], mid = pointTowards(t.pos[idx[1]], t.pos[idx[2]], dist(t.pos[idx[1]], t.pos[idx[2]]) / 2); cen = pointTowards(a, mid, 0.6 * dist(a, mid)); }
+      for (const k of idx){
+        const w = mapply(M, t.pos[k]);
+        toScreen(w); const x = SX, y = SY;
+        if (x < -10 || x > st.W + 10 || y < -10 || y > st.H + 10) continue;
+        // about 10 px into the tile: hyperbolic step = px / (conformal factor)
+        const scale = st.model === 'disk' ? big * (1 - (w.re * w.re + w.im * w.im)) / 2 : st.cam.S * toUHP(w).im;
+        const d = Math.min(0.35 * dist(t.pos[k], cen), 11 / scale);
+        const q = scr(mapply(M, pointTowards(t.pos[k], cen, d)));
+        const col = s.types[k] === 0 ? C.red : C.blue;
+        dot(q[0], q[1], 2.9, col);
+      }
+    }
+  }
+}
+function drawSymmetry(M){
+  const R = st.sym; if (!R || !R.res) return;
+  const res = R.res, g = res.g;
+  const draw = (ti, fill, stroke, dash, lw) => {
+    const pts = P.tiles[ti].pos.map(z => mapply(g, z));
+    const path = geoPathOf(pts, M, true);
+    ctx.fillStyle = fill; ctx.fill(path);
+    ctx.setLineDash(dash || []); ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(path); ctx.setLineDash([]);
+  };
+  ctx.globalAlpha = 0.07; for (const ti of res.matches) { const pts = P.tiles[ti].pos.map(z => mapply(g, z)); ctx.fillStyle = C.good; ctx.fill(geoPathOf(pts, M, true)); }
+  ctx.globalAlpha = 1;
+  for (const ti of res.matches){ const pts = P.tiles[ti].pos.map(z => mapply(g, z)); ctx.strokeStyle = C.good; ctx.lineWidth = 1.5; ctx.stroke(geoPathOf(pts, M, true)); }
+  if (res.miss >= 0){
+    ctx.globalAlpha = 0.12; const pts = P.tiles[res.miss].pos.map(z => mapply(g, z)); ctx.fillStyle = C.red; ctx.fill(geoPathOf(pts, M, true)); ctx.globalAlpha = 1;
+    draw(res.miss, 'transparent', C.red, [6, 4], 2.2);
+  }
+}
+function drawDeep(M){
+  // the vertices that can be picked, coloured by the arrangement of corners around them
+  const cls = st.symClasses; if (!cls) return;
+  const cols = [C.accent, C.amber, C.good, C.red, C.blue];
+  for (const v of P.deep){
+    const p = scr(mapply(M, v.pos));
+    if (p[0] < -5 || p[0] > st.W + 5 || p[1] < -5 || p[1] > st.H + 5) continue;
+    dot(p[0], p[1], 4.2, C.plane); dot(p[0], p[1], 3, cols[cls.get(v) % cols.length]);
+  }
+  const R = st.sym;
+  for (const [v, nm, col] of [[R && R.u, 'u', C.good], [R && R.v, 'v', C.red]]){
+    if (!v) continue;
+    const p = scr(mapply(M, v.pos));
+    dot(p[0], p[1], 6.5, C.plane); dot(p[0], p[1], 5, col);
+    text(nm, p[0] + 12, p[1] - 12, 17, col, 'left', 'italic ');
+  }
+}
+function drawAxis(){
+  if (st.model === 'disk'){
+    const d = diskGeom();
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(d.Cx, d.Cy, d.R, 0, TAU); ctx.stroke();
+    return;
+  }
+  const yA = st.H - st.cam.Py;
+  ctx.fillStyle = C.surface; ctx.fillRect(0, yA, st.W, st.H - yA);
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, yA); ctx.lineTo(st.W, yA); ctx.stroke();
+  if (st.step <= 2){ text('ℝ', st.W - 14, yA - 11, 16, C.ink, 'center'); return; }
+  const raw = 70 / st.cam.S, p10 = Math.pow(10, Math.floor(Math.log10(raw)));
+  let stp = 10 * p10; for (const m of [1, 2, 5]) if (m * p10 >= raw){ stp = m * p10; break; }
+  const x0 = -st.cam.Px / st.cam.S, x1 = (st.W - st.cam.Px) / st.cam.S, dec = Math.max(0, -Math.floor(Math.log10(stp) + 1e-9));
+  ctx.fillStyle = C.muted; ctx.font = '11px "IBM Plex Mono", ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let i = Math.ceil(x0 / stp); i <= Math.floor(x1 / stp); i++){
+    const x = st.cam.Px + st.cam.S * i * stp; if (x > st.W - 26) continue;
+    ctx.beginPath(); ctx.moveTo(x, yA); ctx.lineTo(x, yA + 4); ctx.stroke();
+    ctx.fillText(String((i * stp).toFixed(dec)).replace('-', '−'), x, yA + 6);
+  }
+  text('ℝ', st.W - 14, yA - 11, 16, C.ink, 'center');
+}
+
+let raf = 0;
+function requestDraw(){ if (!raf) raf = requestAnimationFrame(frame); }
+function frame(now){
+  raf = 0;
+  const M = currentView(now);
+  ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
+  ctx.fillStyle = st.model === 'disk' ? C.outside : C.plane; ctx.fillRect(0, 0, st.W, st.H);
+  if (st.model === 'disk'){ const d = diskGeom(); ctx.fillStyle = C.plane; ctx.beginPath(); ctx.arc(d.Cx, d.Cy, d.R, 0, TAU); ctx.fill(); }
+  let drawn = 0;
+  if (st.step <= 2){ drawAxis(); drawBaseTile(M, now); }
+  else drawn = drawTiles(M, now);
+  if (st.step >= 4 && st.step <= 6) drawBoundary(M, Math.min(st.step - 4, P.rings));
+  if (st.step === 2) drawAngles(M);
+  if (st.step === 7) drawCornerDots(M);
+  if (st.step === 8){ drawSymmetry(M); drawDeep(M); }
+  if (st.step === 3 && st.centreVertex) drawStar(M);
+  if (st.hover && st.step >= 3) drawHover(M);
+  if (st.step >= 3) drawAxis();
+  updateHud(drawn);
+  let more = false;
+  if (st.anim) more = true;
+  if (st.reveal){ if (now - st.reveal.t0 < st.reveal.dur * 1.05) more = true; else st.reveal = null; }
+  if (st.morph){ if (now - st.morph.t0 < st.morph.dur) more = true; else st.morph = null; }
+  if (more) requestDraw();
+}
+// step 3: number the pieces around the centre vertex, and a legend
+function starWedges(v, M){
+  // one wedge per corner at v: [tile, half (n = 3), the two neighbours along the edges]
+  const out = [], n = P.spec.shape.length;
+  for (const [ti, k] of v.inc){
+    const pos = P.tiles[ti].pos, a = pos[(k - 1 + n) % n], b = pos[(k + 1) % n];
+    let parts;
+    if (st.n !== 3) parts = [[a, b, 0]];
+    else if (P.spec.types[k] === 0) parts = [[a, b, k === 0 ? 0 : 1]];               // A is in ABC, D is in DCB
+    else { const dgl = pos[(k + 2) % n]; parts = k === 1 ? [[a, dgl, 0], [dgl, b, 1]] : [[a, dgl, 1], [dgl, b, 0]]; }
+    for (const [p1, p2, kind] of parts){
+      const c = scr(mapply(M, v.pos)), u1 = scr(mapply(M, pointTowards(v.pos, p1, 1e-4))), u2 = scr(mapply(M, pointTowards(v.pos, p2, 1e-4)));
+      let x = (u1[0] - c[0]) / Math.hypot(u1[0] - c[0], u1[1] - c[1]) + (u2[0] - c[0]) / Math.hypot(u2[0] - c[0], u2[1] - c[1]);
+      let y = (u1[1] - c[1]) / Math.hypot(u1[0] - c[0], u1[1] - c[1]) + (u2[1] - c[1]) / Math.hypot(u2[0] - c[0], u2[1] - c[1]);
+      const L = Math.hypot(x, y) || 1;
+      out.push({ti, kind, type: P.spec.types[k], dir: [x / L, y / L], ang: Math.atan2(-y, x)});
+    }
+  }
+  // number counterclockwise, starting just after straight up
+  const up = PI / 2;
+  out.sort((p, q) => ((p.ang - up + TAU + 1e-9) % TAU) - ((q.ang - up + TAU + 1e-9) % TAU));
+  out.forEach((w, i) => { w.num = i + 1; });
+  return out;
+}
+function drawStar(M){
+  const v = st.centreVertex, c = scr(mapply(M, v.pos));
+  const wedges = starWedges(v, M);
+  st.starNums = new Map(wedges.map(w => [w.ti + ':' + w.kind, w]));
+  const rad = st.n === 3 ? 74 : 56, fs = st.W < 520 ? 10.5 : 12;
+  for (const w of wedges) text(String(w.num), c[0] + w.dir[0] * rad, c[1] + w.dir[1] * rad, fs, C.ink, 'center', '600 ');
+  dot(c[0], c[1], 6, C.plane); dot(c[0], c[1], 4.4, C.ink);
+  // legend (shorter on a narrow screen, so it stays clear of the buttons)
+  const n = st.n, N = wedges.length, narrow = st.W < 640;
+  const items = [];
+  if (!narrow){
+    items.push(['dot', null, 'a vertex of the tiling, ' + (st.model === 'uhp' ? 'moved to i' : 'moved to the centre')]);
+    if (n === 4){ items.push(['sw', C.base, '7 rhombi with their corner γ here']); items.push(['sw', C.base2, '6 rhombi with their corner 2β here']); }
+    else if (n === 3){ items.push(['sw', C.base, 'copies of P = ABC']); items.push(['sw', C.base2, 'mirror images DCB']); items.push(['', null, '19 triangles: 7 corners γ, 12 corners β']); }
+    else { items.push(['sw', C.base, '4 tiles with their corner α₁ here']); items.push(['sw', C.base2, '3 tiles with each other corner']); }
+    items.push(['sw', C.dust, 'tiles that do not touch this vertex']);
+    items.push(['num', null, '1–' + N + ': the ' + (n === 3 ? 'triangles' : n === 4 ? 'rhombi' : 'tiles') + ' around the vertex']);
+  } else {
+    items.push(['dot', null, 'the vertex']);
+    if (n === 4){ items.push(['sw', C.base, 'corner γ (7)']); items.push(['sw', C.base2, 'corner 2β (6)']); }
+    else if (n === 3){ items.push(['sw', C.base, 'ABC']); items.push(['sw', C.base2, 'mirror DCB']); }
+    else { items.push(['sw', C.base, 'corner α₁ (4)']); items.push(['sw', C.base2, 'others (3 each)']); }
+    items.push(['sw', C.dust, 'not touching']);
+    items.push(['num', null, '1–' + N + ' around it']);
+  }
+  const font = (narrow ? '11px' : '12.5px') + ' "IBM Plex Sans", system-ui, sans-serif';
+  ctx.font = font;
+  const wmax = Math.max.apply(null, items.map(i => ctx.measureText(i[2]).width));
+  const lh = narrow ? 15 : 19, sq = narrow ? 10 : 12, bx = narrow ? 6 : 10, by = narrow ? 6 : 10, bw = wmax + sq + 26, bh = items.length * lh + (narrow ? 8 : 12);
+  ctx.globalAlpha = 0.94; ctx.fillStyle = C.surface; ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 8); else ctx.rect(bx, by, bw, bh); ctx.fill(); ctx.stroke();
+  ctx.globalAlpha = 1;
+  items.forEach((it, i) => {
+    const y = by + (narrow ? 4 : 6) + lh * i + lh / 2, x = bx + (narrow ? 8 : 10);
+    if (it[0] === 'dot'){ dot(x + sq / 2, y, narrow ? 3.6 : 4.4, C.ink); }
+    else if (it[0] === 'sw'){ ctx.fillStyle = it[1]; ctx.fillRect(x, y - sq / 2, sq, sq); ctx.strokeStyle = C.edge; ctx.lineWidth = 0.8; ctx.strokeRect(x, y - sq / 2, sq, sq); }
+    else if (it[0] === 'num'){ ctx.fillStyle = C.ink; ctx.font = '600 ' + (narrow ? 11 : 12) + 'px ' + FM; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('7', x + sq / 2, y); }
+    ctx.fillStyle = C.ink; ctx.font = font; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(it[2], x + sq + (narrow ? 8 : 10), y);
+  });
+}
+function drawHover(M){
+  const h = st.hover;
+  if (h.vertex){ const p = scr(mapply(M, h.vertex.pos)); ctx.strokeStyle = C.amber; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(p[0], p[1], 8, 0, TAU); ctx.stroke(); return; }
+  const t = P.tiles[h.ti];
+  const pts = st.n === 3 ? (h.kind ? [t.pos[2], t.pos[3], t.pos[1]] : [t.pos[0], t.pos[1], t.pos[3]]) : t.pos;
+  const path = geoPathOf(pts, M, true);
+  ctx.lineJoin = 'round'; ctx.strokeStyle = C.plane; ctx.lineWidth = 4.5; ctx.stroke(path);
+  ctx.strokeStyle = C.amber; ctx.lineWidth = 2.4; ctx.stroke(path);
+}
+function currentView(now){
+  const A = st.anim; if (!A) return st.V;
+  const u = Math.min(1, (now - A.t0) / A.dur), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  if (u >= 1){ st.V = A.to; st.anim = null; return st.V; }
+  // move along the geodesic from the point A.p to 0 (A.p is in view space)
+  const d = 2 * Math.atanh(cabs(A.p)), r = Math.tanh((1 - e) * d / 2), dir = cunit(A.p);
+  const wt = cscale(dir, r);
+  return mmul(mRot(cexp(A.rot * e)), mmul(mFromOrigin(wt), mmul(mToOrigin(A.p), A.from)));
+}
+function animateTo(pView, rot){
+  // bring the view-space point pView to the centre, then turn by rot
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || cabs(pView) < 1e-9){
+    st.V = mmul(mRot(cexp(rot || 0)), mmul(mToOrigin(pView), st.V)); requestDraw(); return;
+  }
+  const to = mmul(mRot(cexp(rot || 0)), mmul(mToOrigin(pView), st.V));
+  st.anim = {t0: performance.now(), dur: 650, p: pView, from: st.V, to, rot: rot || 0};
+  requestDraw();
+}
+
+/* =================================================================== interaction */
+function hitTest(x, y){
+  const w = fromScreen(x, y); if (!w) return null;
+  const w0 = mapply(minv(st.V), w);
+  const ti = locate(P, w0); if (ti < 0) return null;
+  const t = P.tiles[ti];
+  // nearest vertex of that tile, if close on screen
+  let best = null, bd = 13;
+  for (const v of t.objs){ const p = scr(mapply(st.V, v.pos)); const dd = Math.hypot(p[0] - x, p[1] - y); if (dd < bd){ bd = dd; best = v; } }
+  let kind = 0;
+  if (st.n === 3){ // which half: test the Klein triangle ABC
+    const k = klein(w0), a = t.kl[0], b = t.kl[1], c = t.kl[3];
+    const s1 = (b[0] - a[0]) * (k[1] - a[1]) - (b[1] - a[1]) * (k[0] - a[0]);
+    const s2 = (c[0] - b[0]) * (k[1] - b[1]) - (c[1] - b[1]) * (k[0] - b[0]);
+    const s3 = (a[0] - c[0]) * (k[1] - c[1]) - (a[1] - c[1]) * (k[0] - c[0]);
+    kind = s1 >= 0 && s2 >= 0 && s3 >= 0 ? 0 : 1;
+  }
+  return {ti, kind, vertex: best, w0};
+}
+function showTip(h, x, y){
+  if (!h || st.step < 3){ tipEl.hidden = true; return; }
+  const t = P.tiles[h.ti];
+  let html;
+  if (h.vertex){
+    const v = h.vertex, full = v.corners.length === P.full;
+    html = '<div class="h">vertex</div>' + (full ? (P.full + ' corners: angle sum 2π') : (v.corners.length + ' of ' + P.full + ' corners so far (on the boundary of the patch)'));
+    if (st.step === 3) html += '<br><span class="muted">click to bring it to the centre</span>';
+    if (st.step === 8) html += '<br><span class="muted">' + (P.deep.indexOf(v) >= 0 ? 'click to pick it as ' + st.pickNext : 'not deep inside the patch: pick a marked vertex') + '</span>';
+  } else {
+    const what = st.n === 3 ? (h.kind ? 'mirror image of P' : 'copy of P = ABC') : st.n === 4 ? 'rhombus' : st.n + '-gon';
+    const w = st.step === 3 && st.starNums ? st.starNums.get(h.ti + ':' + (st.n === 3 ? h.kind : 0)) : null;
+    if (w){
+      const v = st.centreVertex, k = t.objs.indexOf(v), corner = P.spec.names[k];
+      const cn = st.n === 4 ? (w.type === 0 ? 'γ' : '2β') : st.n === 3 ? (w.type === 0 ? 'γ' : 'β') : 'α' + '₁₂₃₄₅₆₇₈'[k];
+      tipEl.innerHTML = '<div class="h">' + what + ' no. ' + w.num + '</div>Its corner ' + corner.replace(/(\d)/, '<sub>$1</sub>') + ' (angle ' + cn + ') is at the centre vertex. ' +
+        (st.model === 'uhp' ? 'Its other corners lie outside the window, far up or close to ℝ.' : 'Its other corners are its far end, near the boundary circle.');
+      tipEl.hidden = false; placeTip(x, y); return;
+    }
+    html = '<div class="h">' + what + '</div>' + (t.ring === 0 ? 'the first tile, Ω<sub>1</sub>' : 'added in round ' + t.ring + ' (part of Ω<sub>' + (t.ring + 1) + '</sub>)') +
+      '<br><span class="muted">distance of its centre from the first tile: ' + dist(P.tiles[0].centre, t.centre).toFixed(2) + '</span>';
+  }
+  tipEl.innerHTML = html; tipEl.hidden = false; placeTip(x, y);
+}
+function placeTip(x, y){
+  const r = tipEl.getBoundingClientRect();
+  let left = x + 16, top = y + 16;
+  if (left + r.width > st.W - 6) left = x - r.width - 16;
+  if (top + r.height > st.H - 6) top = y - r.height - 16;
+  tipEl.style.left = Math.max(6, left) + 'px'; tipEl.style.top = Math.max(6, top) + 'px';
+}
+function local(e){ const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+cv.addEventListener('pointerdown', e => {
+  const [x, y] = local(e); const w = fromScreen(x, y); if (!w) return;
+  cv.setPointerCapture(e.pointerId);
+  st.anim = null;
+  st.drag = {w, x, y, moved: false};
+  cv.classList.add('dragging'); tipEl.hidden = true;
+});
+cv.addEventListener('pointermove', e => {
+  const [x, y] = local(e);
+  if (st.drag){
+    if (Math.hypot(x - st.drag.x, y - st.drag.y) > 3) st.drag.moved = true;
+    if (!st.drag.moved) return;
+    const w = fromScreen(x, y); if (!w) return;
+    st.V = mmul(mFromOrigin(w), mmul(mToOrigin(st.drag.w), st.V));
+    st.drag.w = w; st.userMoved = true; requestDraw(); return;
+  }
+  const h = hitTest(x, y);
+  const changed = JSON.stringify(h && [h.ti, h.kind, h.vertex && h.vertex.id]) !== JSON.stringify(st.hover && [st.hover.ti, st.hover.kind, st.hover.vertex && st.hover.vertex.id]);
+  st.hover = h;
+  cv.classList.toggle('pick', !!(h && h.vertex && (st.step === 3 || st.step === 8)));
+  showTip(h, x, y);
+  if (changed) requestDraw();
+});
+cv.addEventListener('pointerup', e => {
+  const d = st.drag; st.drag = null; cv.classList.remove('dragging');
+  if (!d || d.moved) return;
+  const [x, y] = local(e); const h = hitTest(x, y);
+  if (!h || !h.vertex) return;
+  if (st.step === 3){ st.centreVertex = h.vertex; animateTo(mapply(st.V, h.vertex.pos), 0); renderSide(); }
+  else if (st.step === 8) pickSym(h.vertex);
+});
+cv.addEventListener('pointerleave', () => { if (!st.drag){ st.hover = null; tipEl.hidden = true; requestDraw(); } });
+cv.addEventListener('dblclick', e => {
+  const [x, y] = local(e); const w = fromScreen(x, y); if (!w) return;
+  animateTo(w, 0);
+});
+function zoomAbout(lambda, x){
+  if (st.model !== 'uhp') return;
+  const x0 = (x - st.cam.Px) / st.cam.S;
+  st.V = mmul(mUhpScale(lambda, x0), st.V); st.userMoved = true; requestDraw();
+}
+cv.addEventListener('wheel', e => {
+  if (st.model !== 'uhp') return;
+  e.preventDefault();
+  const [x] = local(e);
+  zoomAbout(Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0016)), x);
+}, {passive: false});
+$('#zoomIn').addEventListener('click', () => { if (st.model === 'uhp') zoomAbout(1.6, st.W / 2); else animateTo(Cx(0, -0.35), 0); });
+$('#zoomOut').addEventListener('click', () => { if (st.model === 'uhp') zoomAbout(1 / 1.6, st.W / 2); else animateTo(Cx(0, 0.35), 0); });
+$('#resetView').addEventListener('click', () => { st.V = defaultView(st.step); st.cam = fitCamera(st.step); st.anim = null; requestDraw(); });
+cv.addEventListener('keydown', e => {
+  const k = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1]}[e.key];
+  if (!k) return;
+  e.preventDefault();
+  const w = Cx(-k[0] * 0.12, -k[1] * 0.12);
+  st.V = mmul(mFromOrigin(w), st.V); requestDraw();
+});
+
+/* =================================================================== symmetry test */
+function starOf(v){
+  const out = [];
+  for (const [ti, k] of v.inc){
+    const pos = P.tiles[ti].pos, q = pos[(k + 1) % pos.length];
+    out.push({ang: carg(toOrigin(v.pos, q)), type: P.spec.types[k], ti, k});
+  }
+  return out.sort((a, b) => a.ang - b.ang);
+}
+function starKey(v){
+  const t = starOf(v).map(x => x.type).join(''); let best = t;
+  for (let i = 1; i < t.length; i++){ const r = t.slice(i) + t.slice(0, i); if (r < best) best = r; }
+  return best;
+}
+function symClasses(){
+  const map = new Map(), keys = [];
+  for (const v of P.deep){ const k = starKey(v); let i = keys.indexOf(k); if (i < 0){ keys.push(k); i = keys.length - 1; } map.set(v, i); }
+  st.symKeys = keys;
+  return map;
+}
+function isometriesFor(u, v){
+  const su = starOf(u), sv = starOf(v), tu = su.map(x => x.type).join(''), tv = sv.map(x => x.type).join('');
+  const out = [];
+  for (let r = 0; r < sv.length; r++){
+    if (tv.slice(r) + tv.slice(0, r) !== tu) continue;
+    const qu = P.tiles[su[0].ti].pos[(su[0].k + 1) % P.spec.shape.length], qv = P.tiles[sv[r].ti].pos[(sv[r].k + 1) % P.spec.shape.length];
+    out.push(mIsometry(u.pos, qu, v.pos, qv));
+  }
+  return out;
+}
+function testIso(u, g, order){
+  const matches = []; let miss = -1, missD = 0, out = 0;
+  for (const [d, ti] of order){
+    const t = P.tiles[ti], gc = mapply(g, t.centre);
+    const s = locate(P, gc);
+    if (s < 0){ out++; if (out > 4000) break; continue; }
+    const sp = P.tiles[s].pos;
+    const ok = t.pos.every(z => { const gz = mapply(g, z); return sp.some(y => dist(gz, y) < 1e-5); });
+    if (ok) matches.push(ti); else { miss = ti; missD = d; break; }
+  }
+  return {g, matches, miss, missD};
+}
+function runSym(u, v){
+  const order = P.tiles.map((t, ti) => [dist(u.pos, t.centre), ti]).sort((a, b) => a[0] - b[0]);
+  const isos = isometriesFor(u, v);
+  const all = isos.map(g => testIso(u, g, order));
+  st.sym = {u, v, all, res: null, view: null};
+  if (!all.length){ renderSide(); requestDraw(); return; }
+  // show the isometry that matches the most tiles before it fails
+  const best = all.slice().sort((a, b) => (b.miss >= 0) - (a.miss >= 0) || b.matches.length - a.matches.length)[0];
+  st.sym.res = best;
+  // view: v and the first bad image at the same height (half-plane), x0 = sinh(d/2)
+  if (best.miss >= 0){
+    const bad = mapply(best.g, P.tiles[best.miss].centre), d = dist(v.pos, bad), x0 = Math.sinh(d / 2);
+    st.sym.x0 = Math.max(0.6, x0);
+    if (st.model === 'uhp') st.sym.view = mIsometry(v.pos, bad, toDisk(Cx(-x0, 1)), toDisk(Cx(x0, 1)));
+    else st.sym.view = mIsometry(v.pos, bad, Cx(-Math.tanh(d / 4)), Cx(Math.tanh(d / 4)));
+  } else { st.sym.x0 = 1.2; st.sym.view = mToOrigin(v.pos); }
+  st.V = st.sym.view; st.cam = fitCamera(8);
+  renderSide(); requestDraw();
+}
+function pickSym(v){
+  if (P.deep.indexOf(v) < 0){ st.symNote = 'That vertex is too close to the edge of the patch. Pick one of the marked vertices.'; renderSide(); return; }
+  st.symNote = '';
+  if (st.pickNext === 'u'){ st.sym = {u: v, v: null, all: null, res: null}; st.pickNext = 'v'; renderSide(); requestDraw(); return; }
+  const u = st.sym && st.sym.u; st.pickNext = 'u';
+  if (!u || u === v){ st.sym = {u: v, v: null}; st.pickNext = 'v'; renderSide(); requestDraw(); return; }
+  if (st.symClasses.get(u) !== st.symClasses.get(v)){
+    st.sym = {u, v, all: [], res: null, differ: true}; renderSide(); requestDraw(); return;
+  }
+  runSym(u, v);
+}
+function randomPair(){
+  const cls = st.symClasses, deep = P.deep;
+  const base = new Set(P.tiles[0].objs);
+  for (let tries = 0; tries < 400; tries++){
+    const u = tries < 40 ? P.tiles[0].objs[tries % P.tiles[0].objs.length] : deep[Math.floor(Math.random() * deep.length)];
+    if (deep.indexOf(u) < 0) continue;
+    let same = deep.filter(v => v !== u && cls.get(v) === cls.get(u) && !base.has(v));
+    if (!same.length) same = deep.filter(v => v !== u && cls.get(v) === cls.get(u));
+    if (!same.length) continue;
+    const v = same[Math.floor(Math.random() * same.length)];
+    st.pickNext = 'u'; runSym(u, v); return;
+  }
+}
+function defaultPair(){
+  // u = vertex D of the first tile (A_3 for n >= 5), v = the nearest deep vertex with the same star
+  const cls = st.symClasses, base = new Set(P.tiles[0].objs);
+  for (const u of [P.tiles[0].objs[2]].concat(P.tiles[0].objs)){
+    if (P.deep.indexOf(u) < 0) continue;
+    let same = P.deep.filter(v => v !== u && !base.has(v) && cls.get(v) === cls.get(u));
+    if (!same.length) same = P.deep.filter(v => v !== u && cls.get(v) === cls.get(u));
+    same.sort((a, b) => dist(u.pos, a.pos) - dist(u.pos, b.pos));
+    if (same.length){ runSym(u, same[0]); return; }
+  }
+  st.sym = null;
+}
+
+/* =================================================================== side panel */
+const fmt = (x, d) => (x < 0 ? '−' : '') + Math.abs(x).toFixed(d === undefined ? 4 : d);
+const deg = x => (x * DEG).toFixed(2) + '°';
+const sub = k => '<sub>' + k + '</sub>';
+const m = s => '<span class="m">' + s + '</span>';
+function noteFor(step){
+  const n = st.n, s = P.spec;
+  const small = n <= 4;
+  const rec = n === 3 ? m('7<i>γ</i> + 12<i>β</i> = 2π') : n === 4 ? m('7<i>γ</i> + 6·2<i>β</i> = 2π') : m('4<i>α</i>' + sub(1) + ' + 3(<i>α</i>' + sub(2) + ' + ⋯ + <i>α</i>' + sub('<i>n</i>') + ') = 2π');
+  const tile = n === 3 ? 'triangle' : n === 4 ? 'rhombus' : n + '-gon';
+  const tiles = n === 3 ? 'triangles' : n === 4 ? 'rhombi' : 'tiles';
+  const atV = n === 3 ? 19 : n === 4 ? 13 : 3 * n + 1;
+  const X = [];
+  if (step === 1){
+    if (small){
+      X.push('<p>Theorem 4 only says this ' + tile + ' <em>exists</em>. Here it is written down. Put the centre ' + m('<i>M</i>') + ' of the rhombus at ' + m('<i>i</i>') + ' and the diagonal ' + m('<i>AD</i>') + ' on the imaginary axis:</p>');
+      X.push('<div class="calc"><div class="ln">' + m('<i>A</i> = <i>e</i><sup>−<i>h</i></sup><i>i</i>,&nbsp; <i>D</i> = <i>e</i><sup><i>h</i></sup><i>i</i>') + '</div><div class="ln">' + m('<i>B</i>, <i>C</i> = ∓tanh <i>m</i> + <i>i</i> sech <i>m</i>') + '</div><div class="ln">' +
+        m('cosh <i>h</i> = cos <i>β</i> / sin(<i>γ</i>/2)') + '</div><div class="ln">' + m('cosh <i>m</i> = cos(<i>γ</i>/2) / sin <i>β</i>') + '</div></div>');
+      X.push('<p>Why: the diagonals cut the rhombus into four right triangles such as ' + m('<i>AMB</i>') + ', with angles ' + m('<i>γ</i>/2') + ' at ' + m('<i>A</i>') + ' and ' + m('<i>β</i>') + ' at ' + m('<i>B</i>') + '. ' + m('<i>B</i>, <i>C</i>') + ' lie on the unit circle, the geodesic through ' + m('<i>i</i>') + ' perpendicular to the imaginary axis.</p>');
+      X.push(n === 4 ? '<p>' + m('<i>n</i> = 4') + ': the rhombus ' + m('<i>Q</i> = <i>ABDC</i>') + ', angles ' + m('<i>γ</i>, 2<i>β</i>, <i>γ</i>, 2<i>β</i>') + ', all sides equal. Its half ' + m('<i>P</i> = <i>ABC</i>') + ' is the tile for ' + m('<i>n</i> = 3') + '.</p>'
+        : '<p>' + m('<i>n</i> = 3') + ': the triangle ' + m('<i>P</i> = <i>ABC</i>') + ' (blue), angles ' + m('<i>γ</i>, <i>β</i>, <i>β</i>') + '. The paper tiles with the rhombus ' + m('<i>Q</i> = <i>ABDC</i>') + ' first and then cuts every rhombus along ' + m('<i>BC</i>') + '.</p>');
+      X.push('<p class="small muted">In the half-plane the tile is long and thin: the angle ' + m('<i>γ</i>') + ' at ' + m('<i>A</i>') + ' sits close to ' + m('ℝ') + ', where everything looks small. Drag the tiling, or scroll to zoom: both are isometries, so the tile keeps its true shape.</p>');
+    } else {
+      X.push('<p>Start from the regular ' + n + '-gon (dashed) with all angles ' + m('<i>θ</i>') + ' and side ' + m('<i>s</i>') + '. Keep every vertex except ' + m('<i>A</i>' + sub(3) + ', <i>A</i>' + sub(4)) + ' and move these two, keeping all sides equal to ' + m('<i>s</i>') + ' (red arrows), until</p>');
+      X.push('<div class="calc"><div class="ln">' + rec + '</div></div>');
+      X.push('<p>The paper (p. 322–323) shows such a position exists. This page finds it by bisection and draws it; the paper has no picture of this tile.</p>');
+      X.push('<p>' + m('<i>A</i>' + sub(1)) + ' does not move and neither do its neighbours, so ' + m('<i>α</i>' + sub(1) + ' = <i>θ</i>') + ' and the area is ' + m('(<i>n</i> − 8/3)π + <i>θ</i>/3') + ', not a rational multiple of ' + m('π') + '.</p>');
+      X.push('<div class="btnrow"><button type="button" class="btn" id="replayMorph">Replay the deformation</button></div>');
+    }
+  } else if (step === 2){
+    X.push('<p>Corollary 3 needs the angles to add up to ' + m('2π') + ' in a fixed way, a <em>recipe</em> with at least 3 copies of each corner:</p>');
+    X.push('<div class="calc"><div class="ln">' + rec + '</div><div class="ln"><span class="note">with the slider value: ' + recipeCheck() + '</span></div></div>');
+    if (small) X.push('<p>Because ' + m('<i>γ</i> ∉ ℚπ') + ', this is the only way to make ' + m('2π') + ' from these angles, and no combination makes ' + m('π') + '. So every vertex of every tiling by this ' + tile + ' has exactly this recipe.</p>');
+    else X.push('<p>The recipe uses 4 corners ' + m('<i>α</i>' + sub(1)) + ' and 3 of every other corner.</p>');
+    X.push('<p>Every angle is at most ' + m('π/2') + ' (largest here: ' + deg(Math.max.apply(null, s.measured)) + '), and all sides are equal, so Corollary 3 applies: the tile tiles ' + m('ℍ<sup>2</sup>') + '.</p>');
+  } else if (step === 3){
+    X.push('<p>Every vertex has the same ' + atV + ' ' + tiles + ' around it: ' + (n === 3 ? '7 with corner ' + m('<i>γ</i>') + ' and 12 with corner ' + m('<i>β</i>') : n === 4 ? '7 with corner ' + m('<i>γ</i>') + ' (blue) and 6 with corner ' + m('2<i>β</i>') + ' (orange)' : '4 with corner ' + m('<i>α</i>' + sub(1)) + ' (blue) and 3 with each other corner (orange)') + '.</p>');
+    X.push('<p>Each coloured piece is one whole ' + tile + ', a copy of the tile from step 1. ' + (st.model === 'uhp' ? 'Only its corner at the centre fits in the window: the tiles are big, so their other corners lie far above the window or close to ' + m('ℝ') + '.' : 'One corner is at the centre; the others are at its far end, near the boundary circle (the tiles are big, so they reach almost to the edge).') + ' The numbers count the ' + tiles + ' around the vertex; hover over one to see which of its corners is at the centre.</p>');
+    if (st.model === 'uhp') X.push('<p class="small">Tip: switch the model to <strong>Disk</strong> to see the ' + atV + ' ' + tiles + ' in full, like a pinwheel.</p>');
+    X.push('<p><strong>Click any vertex</strong> to bring it to the centre. Its star looks the same, only the order of the corners may change.</p>');
+    X.push(st.model === 'uhp' ? '<p class="small muted">Every edge through the centre ' + m('<i>i</i>') + ' is an arc of a circle centred on ' + m('ℝ') + ', or the imaginary axis. The tiles are big (side ' + s.side.toFixed(2) + '), so most of each tile lies outside the window.</p>' : '<p class="small muted">Every edge through the centre is a straight diameter of the disk. Side length ' + s.side.toFixed(2) + '.</p>');
+  } else if (step >= 4 && step <= 6){
+    const r = step - 3;
+    if (r > P.rings){
+      X.push('<p>For ' + m('<i>n</i> = ' + n) + ' the page stops at ' + m('Ω' + sub(P.rings + 1)) + ': the next round would have about ' + (n === 5 ? '115,000' : '250,000') + ' tiles. The picture shows ' + m('Ω' + sub(P.rings + 1)) + '.</p>');
+    } else {
+      const c = P.counts;
+      X.push('<p>' + m('Ω' + sub(r) + ' → Ω' + sub(r + 1)) + ': walk once around the boundary of ' + m('Ω' + sub(r)) + ' (thick line). At each boundary vertex add a fan of new ' + tiles + ' that fills the angle there up to the recipe. The new ' + tiles + ' appear in the order they are placed.</p>');
+      X.push('<div class="calc"><div class="ln">' + m('Ω' + sub(r)) + ': ' + c[r - 1].N + ' ' + (c[r - 1].N === 1 ? 'tile' : 'tiles') + ' &nbsp;→&nbsp; ' + m('Ω' + sub(r + 1)) + ': ' + c[r].N + ' tiles' + (n === 3 ? ' (' + 2 * c[r].N + ' triangles)' : '') + '</div>' +
+        '<div class="ln"><span class="note">worst gap when a fan closes up: ' + P.closing[r - 1].toExponential(1) + '</span></div></div>');
+      if (r === 1) X.push('<p>The fans go around ' + (small ? m('<i>A</i>, <i>C</i>, <i>D</i>, <i>B</i>') : 'the vertices of the first tile') + ' in turn; each later fan already shares a tile with the fan before it.</p>');
+      X.push('<p class="small muted">Each new ring sits closer to ' + m('ℝ') + '. Scroll on the picture to zoom about a point of ' + m('ℝ') + ': ' + m('<i>z</i> ↦ <i>λz</i>') + ' is an isometry, so the small tiles near ' + m('ℝ') + ' are as big as the first one.</p>');
+      X.push('<div class="btnrow"><button type="button" class="btn" id="replayRound">Replay this round</button></div>');
+    }
+  } else if (step === 7){
+    if (small){
+      const two = n === 4 ? m('2<i>β</i>') : m('<i>β</i>');
+      X.push('<p>Dots mark every corner: <span class="dotk" style="background:var(--red)"></span>' + m('<i>γ</i>') + ', <span class="dotk" style="background:var(--blue)"></span>' + two + '.</p>');
+      if (n === 4) X.push('<p>Each rhombus has corners ' + m('<i>γ</i> : 2<i>β</i> = 1 : 1') + ', but each vertex needs ' + m('7 : 6') + '. On a closed surface with ' + m('<i>N</i>') + ' tiles and ' + m('<i>V</i>') + ' vertices, counting each kind twice gives ' + m('2<i>N</i> = 7<i>V</i>') + ' and ' + m('2<i>N</i> = 6<i>V</i>') + ', so ' + m('<i>V</i> = 0') + '. Impossible.</p>');
+      else X.push('<p>Each triangle has corners ' + m('<i>γ</i> : <i>β</i> = 1 : 2') + ', but each vertex needs ' + m('7 : 12') + '. On a closed surface: ' + m('<i>N</i> = 7<i>V</i>') + ' and ' + m('2<i>N</i> = 12<i>V</i>') + ', so ' + m('<i>V</i> = 0') + '. Impossible.</p>');
+      X.push('<p>So no compact quotient of ' + m('ℍ<sup>2</sup>') + ' can be tiled: the tile is aperiodic. In the plane the count does not break down, because the boundary of a patch carries the extra corners; the table checks this.</p>');
+    } else {
+      X.push('<p>Dots mark every corner: <span class="dotk" style="background:var(--red)"></span>' + m('<i>α</i>' + sub(1)) + ' (4 at each vertex), <span class="dotk" style="background:var(--blue)"></span>the others (3 each).</p>');
+      X.push('<p>Counting would work the same way if every vertex had to use the recipe (' + m('<i>N</i> = 4<i>V</i> = 3<i>V</i>') + '), but the paper does not show that. For ' + m('<i>n</i> ≥ 5') + ' it uses Lemma 1 instead: the area ' + m('(<i>n</i> − 8/3)π + <i>θ</i>/3') + ' is not a rational multiple of ' + m('π') + '.</p>');
+    }
+  } else if (step === 8){
+    X.push('<p>All the stars look alike. Could an isometry carry one vertex ' + m('<i>u</i>') + ' to another vertex ' + m('<i>v</i>') + ' and the whole tiling onto itself?</p>');
+    X.push('<p>The marked vertices lie deep inside the patch; the colour shows the order of the corners around them. <strong>Click two vertices of the same colour</strong>, or pick a random pair. For every way to match the two stars, the page applies the isometry ' + m('<i>g</i>') + ' to the tiles around ' + m('<i>u</i>') + ', nearest first, and stops at the first image that cuts across tiles.</p>');
+    X.push('<div class="btnrow"><button type="button" class="btn primary" id="randPair">Random pair</button><button type="button" class="btn" id="firstPair">Start again</button></div>');
+    if (st.symNote) X.push('<p class="small" style="color:var(--warn)">' + st.symNote + '</p>');
+    X.push('<p class="small muted">A numerical illustration, not a proof: the proof is the count in step 7 (or the area). Only orientation-preserving isometries are tried; that is enough, since a cocompact symmetry group has an orientation-preserving cocompact subgroup.</p>');
+  }
+  return '<p class="eyebrow">Step ' + step + ' of 8</p><h2>' + STEPS[step - 1].title + (step >= 4 && step <= 6 ? ': ' + m('Ω' + sub(step - 3) + ' → Ω' + sub(step - 2)) : '') + '</h2>' + X.join('');
+}
+function recipeCheck(){
+  const s = P.spec;
+  if (st.n <= 4){ const v = st.n === 3 ? 7 * s.gamma + 12 * s.beta : 7 * s.angle[0] + 6 * s.angle[1]; return (v * DEG).toFixed(6) + '°'; }
+  const v = 4 * s.measured[0] + 3 * s.measured.slice(1).reduce((a, b) => a + b, 0); return (v * DEG).toFixed(6) + '°';
+}
+function numbersFor(step){
+  const s = P.spec, n = st.n, X = [];
+  if (step === 7 && n <= 4){
+    const two = n === 4 ? '2<i>β</i>' : '<i>β</i>';
+    X.push('<h3>Corners on the boundary of each patch</h3><div class="tw"><table><thead><tr><th>patch</th><th class="r">tiles ' + m('<i>N</i>') + '</th><th class="r">inside ' + m('<i>V</i>') + '</th><th class="r">on bdry</th><th class="r">' + m(n === 4 ? '#' + two + ' − #<i>γ</i>' : '#<i>β</i> − 2#<i>γ</i>') + '</th></tr></thead><tbody>');
+    for (const c of P.counts){
+      // n = 3: a rhombus corner 2beta is two triangle corners beta, so #beta = 2 #2beta(rhombi), #gamma = #gamma(rhombi)
+      const N = n === 3 ? 2 * c.N : c.N;
+      const exT = n === 4 ? c.bc[1] - c.bc[0] : 2 * c.bc[1] - 2 * c.bc[0];
+      X.push('<tr><td>' + m('Ω' + sub(c.k)) + '</td><td class="r num">' + N + '</td><td class="r num hi">' + c.V + '</td><td class="r num">' + c.onB + '</td><td class="r num hi">' + exT + '</td></tr>');
+    }
+    X.push('</tbody></table></div><p class="small muted">' + (n === 4 ? 'Boundary: ' + m('#2<i>β</i> − #<i>γ</i> = (2<i>N</i> − 6<i>V</i>) − (2<i>N</i> − 7<i>V</i>) = <i>V</i>') : 'Boundary: ' + m('#<i>β</i> − 2#<i>γ</i> = (2<i>N</i> − 12<i>V</i>) − 2(<i>N</i> − 7<i>V</i>) = 2<i>V</i>')) + '. The shaded columns agree' + (n === 3 ? ' up to the factor 2' : '') + '. In ' + m('ℍ<sup>2</sup>') + ' the boundary grows as fast as the area, so it can hold the extra corners; in the Euclidean plane it could not.</p>');
+    return X.join('');
+  }
+  if (step === 7 && n >= 5){
+    X.push('<h3>Corners on the boundary of each patch</h3><div class="tw"><table><thead><tr><th>patch</th><th class="r">tiles ' + m('<i>N</i>') + '</th><th class="r">inside ' + m('<i>V</i>') + '</th><th class="r">' + m('#<i>α</i>' + sub(2) + ' − #<i>α</i>' + sub(1)) + ' on bdry</th></tr></thead><tbody>');
+    for (const c of P.counts) X.push('<tr><td>' + m('Ω' + sub(c.k)) + '</td><td class="r num">' + c.N + '</td><td class="r num hi">' + c.V + '</td><td class="r num hi">' + (c.bc[1] - c.bc[0]) + '</td></tr>');
+    X.push('</tbody></table></div><p class="small muted">In this tiling every vertex inside uses the recipe, so ' + m('#<i>α</i>' + sub(2) + ' − #<i>α</i>' + sub(1) + ' = (<i>N</i> − 3<i>V</i>) − (<i>N</i> − 4<i>V</i>) = <i>V</i>') + ' on the boundary. The same holds for every other corner in place of ' + m('<i>α</i>' + sub(2)) + '.</p>');
+    return X.join('');
+  }
+  if (step === 8){
+    const R = st.sym;
+    X.push('<h3>Symmetry test</h3>');
+    if (!R || !R.u){ X.push('<p class="muted small">Pick ' + m('<i>u</i>') + ' and ' + m('<i>v</i>') + '.</p>'); return X.join(''); }
+    if (!R.v){ X.push('<p class="small">' + m('<i>u</i>') + ' chosen. Now click ' + m('<i>v</i>') + ', a vertex of the same colour.</p>'); return X.join(''); }
+    if (R.differ){ X.push('<p class="small">' + m('<i>u</i>') + ' and ' + m('<i>v</i>') + ' have different stars (different colours), so no isometry can match them, and certainly none is a symmetry.</p>'); return X.join(''); }
+    const nm = n === 3 ? 'rhombi' : n === 4 ? 'rhombi' : 'tiles';
+    X.push('<p class="small">Both stars: the same ' + P.full + ' ' + nm + ' in the same cyclic order. Ways to match them: ' + R.all.length + '.' + (n === 3 ? ' (Tested on the rhombi; the triangles pair up into them.)' : '') + '</p>');
+    X.push('<div class="tw"><table><thead><tr><th>' + m('<i>g</i>') + '</th><th class="r">tiles matched</th><th class="r">first miss at distance</th></tr></thead><tbody>');
+    R.all.forEach((r, i) => { X.push('<tr><td>' + (i + 1) + (r === R.res ? ' (shown)' : '') + '</td><td class="r num">' + r.matches.length + '</td><td class="r num">' + (r.miss >= 0 ? r.missD.toFixed(2) : 'none in the patch') + '</td></tr>'); });
+    X.push('</tbody></table></div>');
+    const allFail = R.all.every(r => r.miss >= 0);
+    X.push('<div class="flags"><div class="flag ' + (allFail ? 'good' : 'warn') + '"><span class="dot"></span><span>' + (allFail ? 'Every way to match the stars fails, so no symmetry of the tiling carries ' + m('<i>u</i>') + ' to ' + m('<i>v</i>') + '.' : 'Some isometry matched every tile inside the patch, so the patch is too small to decide for this pair.') + '</span></div></div>');
+    X.push('<p class="small muted" style="margin-top:10px"><span class="sw" style="background:color-mix(in srgb, var(--good) 30%, transparent);border-color:var(--good)"></span>images that land exactly on tiles; <span class="sw" style="border:2px dashed var(--red)"></span>the first image that cuts across tiles.</p>');
+    return X.join('');
+  }
+  X.push('<h3>The tile</h3><dl class="kv">');
+  if (n <= 4){
+    X.push('<dt>' + m('<i>γ</i>') + '</dt><dd>' + s.gamma.toFixed(4) + ' = ' + deg(s.gamma) + '</dd>');
+    X.push('<dt>' + m('<i>β</i> = (2π − 7<i>γ</i>)/12') + '</dt><dd>' + s.beta.toFixed(4) + ' = ' + deg(s.beta) + '</dd>');
+    X.push('<dt>' + m('<i>h</i> = |<i>MA</i>| = |<i>MD</i>|') + '</dt><dd>' + s.h.toFixed(4) + '</dd>');
+    X.push('<dt>' + m('<i>m</i> = |<i>MB</i>| = |<i>MC</i>|') + '</dt><dd>' + s.m.toFixed(4) + '</dd>');
+    X.push('<dt>side ' + m('<i>s</i>') + (n === 4 ? '' : ' = |<i>AB</i>|') + '</dt><dd>' + s.side.toFixed(4) + '</dd>');
+    X.push('<dt>' + m('<i>A</i>, <i>D</i>') + ' (half-plane)</dt><dd>' + Math.exp(-s.h).toFixed(4) + '<i>i</i>, ' + Math.exp(s.h).toFixed(4) + '<i>i</i></dd>');
+    X.push('<dt>' + m('<i>B</i>, <i>C</i>') + '</dt><dd>∓' + Math.tanh(s.m).toFixed(4) + ' + ' + (1 / Math.cosh(s.m)).toFixed(4) + '<i>i</i></dd>');
+    const area = n === 3 ? (4 * PI + s.gamma) / 6 : (4 * PI + s.gamma) / 3;
+    X.push('<dt>area ' + m(n === 3 ? '(4π + <i>γ</i>)/6' : '(4π + <i>γ</i>)/3') + '</dt><dd>' + area.toFixed(4) + '</dd>');
+  } else {
+    const [lo, hi] = paramRange(n);
+    X.push('<dt>' + m('<i>θ</i>') + '</dt><dd>' + s.theta.toFixed(3) + ' = ' + deg(s.theta) + '</dd>');
+    X.push('<dt>allowed</dt><dd>' + lo.toFixed(4) + ' &lt; θ &lt; ' + hi.toFixed(4) + '</dd>');
+    X.push('<dt>side ' + m('<i>s</i>') + '</dt><dd>' + s.side.toFixed(4) + '</dd>');
+    s.measured.forEach((a, k) => X.push('<dt>' + m('<i>α</i>' + sub(k + 1)) + (k === 0 ? ' = <i>θ</i>' : '') + '</dt><dd>' + deg(a) + '</dd>'));
+    X.push('<dt>area ' + m('(<i>n</i> − 8/3)π + <i>θ</i>/3') + '</dt><dd>' + ((n - 8 / 3) * PI + s.theta / 3).toFixed(4) + '</dd>');
+  }
+  X.push('</dl>');
+  X.push('<h3>The construction</h3><div class="tw"><table><thead><tr><th>patch</th><th class="r">' + (n === 3 ? 'triangles' : 'tiles') + '</th><th class="r">vertices inside</th></tr></thead><tbody>');
+  for (const c of P.counts) X.push('<tr><td>' + m('Ω' + sub(c.k)) + '</td><td class="r num">' + (n === 3 ? 2 * c.N : c.N) + '</td><td class="r num">' + c.V + '</td></tr>');
+  X.push('</tbody></table></div>');
+  const okClose = Math.max.apply(null, P.closing) < 1e-5, okSum = P.check.worstSum < 1e-8, okRight = Math.max.apply(null, s.measured) <= PI / 2 + 1e-12;
+  X.push('<div class="flags">');
+  X.push('<div class="flag ' + (okClose ? 'good' : 'warn') + '"><span class="dot"></span><span>Every fan closes up (worst gap ' + Math.max.apply(null, P.closing).toExponential(1) + ').</span></div>');
+  X.push('<div class="flag ' + (okSum ? 'good' : 'warn') + '"><span class="dot"></span><span>All ' + P.check.interior + ' vertices inside have angle sum ' + m('2π') + '.</span></div>');
+  X.push('<div class="flag ' + (okRight ? 'good' : 'warn') + '"><span class="dot"></span><span>Every angle ' + m('≤ π/2') + ' and all sides equal, as Corollary 3 needs.</span></div>');
+  X.push('</div><p class="small muted" style="margin-top:10px">Computed in this page, in double precision (built in ' + Math.round(P.ms) + ' ms). The Python program ' + m('theorem4_tiling.py') + ' does the same with 60 digits.</p>');
+  return X.join('');
+}
+function renderSide(){
+  $('#notes').innerHTML = noteFor(st.step);
+  $('#numbers').innerHTML = numbersFor(st.step);
+  const b1 = $('#replayMorph'); if (b1) b1.onclick = () => { st.morph = {t0: performance.now(), dur: 1600}; requestDraw(); };
+  const b2 = $('#replayRound'); if (b2) b2.onclick = () => startReveal();
+  const b3 = $('#randPair'); if (b3) b3.onclick = randomPair;
+  const b4 = $('#firstPair'); if (b4) b4.onclick = () => { st.pickNext = 'u'; st.symNote = ''; defaultPair(); };
+}
+function updateHud(drawn){
+  const r = ringsShown(), c = P.counts[Math.min(r, P.counts.length - 1)];
+  const nT = st.n === 3 ? 2 * c.N : c.N;
+  $('#hud').textContent = st.step <= 2 ? 'one tile' : 'Ω' + '₁₂₃₄₅'[r] + ' · ' + nT.toLocaleString('en') + (st.n === 3 ? ' triangles' : ' tiles') + ' · ' + drawn.toLocaleString('en') + ' big enough to draw';
+  $('#hint').textContent = st.model === 'uhp' ? 'Drag to move the tiling. Scroll to zoom about a point of ℝ. Double-click a point to bring it to i.' : 'Drag to move the tiling. Double-click a point to bring it to the centre.';
+}
+
+/* =================================================================== controls */
+function startReveal(){
+  if (st.step < 4 || st.step > 6 || st.step - 3 > P.rings || matchMedia('(prefers-reduced-motion: reduce)').matches){ st.reveal = null; return; }
+  st.reveal = {ring: st.step - 3, t0: performance.now(), dur: st.step === 4 ? 1600 : 2200};
+  requestDraw();
+}
+function setStep(k){
+  st.step = Math.max(1, Math.min(8, k));
+  st.morph = null; st.reveal = null; st.anim = null;
+  if (st.step === 3 && !st.centreVertex) st.centreVertex = P.tiles[0].objs[2];
+  if (st.step === 8){ st.symClasses = symClasses(); if (!st.sym || !st.sym.res) defaultPair(); }
+  st.V = defaultView(st.step); st.cam = fitCamera(st.step);
+  if (st.step === 1 && st.n >= 5 && !matchMedia('(prefers-reduced-motion: reduce)').matches) st.morph = {t0: performance.now(), dur: 1600};
+  startReveal();
+  document.querySelectorAll('.sbtn').forEach((b, i) => { if (i + 1 === st.step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('done', i + 1 < st.step); });
+  $('#prevStep').disabled = st.step === 1; $('#nextStep').disabled = st.step === 8;
+  st.hover = null; tipEl.hidden = true;
+  renderSide(); requestDraw();
+}
+function setParam(n, p){
+  st.n = n; st.param[n] = p; if (n <= 4){ st.param[3] = p; st.param[4] = p; }
+  P = patchFor(n, p);
+  st.centreVertex = null; st.sym = null; st.symNote = ''; st.pickNext = 'u';
+  setStep(st.step);
+}
+function syncControls(){
+  const n = st.n, [lo, hi] = paramRange(n), r = $('#pRange');
+  document.querySelectorAll('#nSeg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === n)));
+  $('#pLab').textContent = n <= 4 ? 'γ' : 'θ';
+  if (n <= 4){ r.min = '0.1'; r.max = '0.85'; r.step = '0.01'; }
+  else { r.min = (Math.ceil(lo * 1000 + 1e-9) / 1000).toFixed(3); r.max = (Math.floor(hi * 1000 - 1e-9) / 1000).toFixed(3); r.step = '0.001'; }
+  r.value = String(st.param[n]);
+  $('#pOut').textContent = n <= 4 ? (+st.param[n]).toFixed(2) : (+st.param[n]).toFixed(3);
+  const pr = $('#presets'); pr.innerHTML = '';
+  PRESETS[n].forEach((v, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.id = 'pre' + i;
+    b.textContent = n <= 4 ? v.toFixed(1) : v.toFixed(3);
+    b.setAttribute('aria-pressed', String(Math.abs(v - st.param[n]) < 1e-9));
+    b.onclick = () => { setParam(st.n, v); syncControls(); };
+    pr.appendChild(b);
+  });
+}
+document.querySelectorAll('#nSeg button').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.n; setParam(n, st.param[n]); syncControls(); }));
+let pending = 0;
+$('#pRange').addEventListener('input', e => {
+  const v = +e.target.value; $('#pOut').textContent = st.n <= 4 ? v.toFixed(2) : v.toFixed(3);
+  if (pending) cancelAnimationFrame(pending);
+  pending = requestAnimationFrame(() => { pending = 0; setParam(st.n, v); document.querySelectorAll('#presets .chip').forEach((b, i) => b.setAttribute('aria-pressed', String(Math.abs(PRESETS[st.n][i] - v) < 1e-9))); });
+});
+document.querySelectorAll('#modelSeg button').forEach(b => b.addEventListener('click', () => {
+  st.model = b.dataset.model;
+  document.querySelectorAll('#modelSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  if (st.step === 8 && st.sym && st.sym.u && st.sym.v && !st.sym.differ) runSym(st.sym.u, st.sym.v);
+  st.V = defaultView(st.step); st.cam = fitCamera(st.step);
+  $('#zoomIn').hidden = $('#zoomOut').hidden = st.model === 'disk';
+  renderSide(); requestDraw();
+}));
+$('#prevStep').addEventListener('click', () => setStep(st.step - 1));
+$('#nextStep').addEventListener('click', () => setStep(st.step + 1));
+const ol = $('#stepList');
+STEPS.forEach((s, i) => {
+  const li = document.createElement('li'), b = document.createElement('button');
+  b.type = 'button'; b.className = 'sbtn'; b.id = 'step' + (i + 1);
+  b.innerHTML = '<span class="no">' + (i + 1) + '</span><span class="tx">' + s.short + '</span>';
+  b.addEventListener('click', () => setStep(i + 1));
+  li.appendChild(b); ol.appendChild(li);
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input, canvas')) return;
+  if (e.key === 'ArrowRight') setStep(st.step + 1);
+  if (e.key === 'ArrowLeft') setStep(st.step - 1);
+});
+
+readColours();
+const mq = matchMedia('(prefers-color-scheme: dark)');
+const recolour = () => { readColours(); requestDraw(); };
+if (mq.addEventListener) mq.addEventListener('change', recolour);
+new MutationObserver(recolour).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+P = patchFor(st.n, st.param[st.n]);
+syncControls();
+new ResizeObserver(resize).observe(stageEl);
+resize();
+setStep(1);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(requestDraw);
+window.__t4 = {st, get P(){ return P; }, setStep, setParam, currentView, mapply, toUHP, scr, requestDraw};
+})();
+</script>
+
+</body></html>
