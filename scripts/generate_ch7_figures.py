@@ -94,14 +94,14 @@ def make_f23_pipeline_diagnostics(out_dir: Path, preview_dir: Path | None) -> No
     thm5_uhp_err = info["thm5_uhp_max_err"]
 
     fig_w = ps.TEXTWIDTH_IN
-    fig_h = 7.35
+    fig_h = 4.70
     fig = plt.figure(figsize=(fig_w, fig_h))
 
     # =========================================================================
     # Panel (a): Dual-Route Generation & Dual-Model Rendering Pipeline
     # =========================================================================
-    ax_a = fig.add_axes([0.0, 0.680, 1.0, 0.320])
-    panel_a_h = fig_h * 0.320  # ~2.352 in
+    ax_a = fig.add_axes([0.0, 0.520, 1.0, 0.480])
+    panel_a_h = fig_h * 0.480  # ~2.256 in
     ps.setup_geometric_axes(ax_a, (0.0, fig_w), (0.0, panel_a_h))
 
     ax_a.text(
@@ -230,9 +230,9 @@ def make_f23_pipeline_diagnostics(out_dir: Path, preview_dir: Path | None) -> No
     # =========================================================================
     # Panel (b): Metric Amplification & Closing Error vs. Hyperbolic Radius R_h
     # =========================================================================
-    ax_b = fig.add_axes([0.135, 0.402, 0.825, 0.242])
-    fig.text(0.015, 0.654, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    ax_b.set_title(r"Boundary Amplification in $\mathbb{D}$ vs. $\mathbb{H}$", fontsize=9.6, fontweight="bold", color=ps.BOUNDARY_INK, pad=5)
+    ax_b = fig.add_axes([0.115, 0.100, 0.365, 0.358])
+    fig.text(0.015, 0.484, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    ax_b.set_title(r"Boundary Amplification", fontsize=9.0, fontweight="bold", color=ps.BOUNDARY_INK, pad=4)
 
     rh_grid = np.linspace(0.2, 15.8, 200)
     floor_curve = 2.0 * v7.EPS_MACH * (np.cosh(rh_grid / 2.0) ** 2)
@@ -280,22 +280,21 @@ def make_f23_pipeline_diagnostics(out_dir: Path, preview_dir: Path | None) -> No
 
     leg_b = ax_b.legend(
         loc="upper left",
-        ncol=2,
-        fontsize=8.2,
-        handlelength=1.7,
-        labelspacing=0.30,
-        borderpad=0.40,
-        handletextpad=0.50,
-        columnspacing=1.0,
+        ncol=1,
+        fontsize=7.3,
+        handlelength=1.5,
+        labelspacing=0.24,
+        borderpad=0.32,
+        handletextpad=0.45,
     )
     ps.style_legend(leg_b)
 
     # =========================================================================
     # Panel (c): Far-Side Anchoring Stability Along partial Omega_2 (84 vertices)
     # =========================================================================
-    ax_c = fig.add_axes([0.135, 0.058, 0.825, 0.242])
-    fig.text(0.015, 0.312, "(c)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    ax_c.set_title(r"Round 3 ($\partial\Omega_2$, 84 Vertices, $n\!=\!4$)", fontsize=9.6, fontweight="bold", color=ps.BOUNDARY_INK, pad=5)
+    ax_c = fig.add_axes([0.605, 0.100, 0.375, 0.358])
+    fig.text(0.505, 0.484, "(c)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    ax_c.set_title(r"Round 3 ($\partial\Omega_2$, $n\!=\!4$)", fontsize=9.0, fontweight="bold", color=ps.BOUNDARY_INK, pad=4)
 
     xs_ib = np.arange(len(anch_trace))
     ax_c.semilogy(xs_ib, unanch_trace, color=ps.RED, lw=1.20, label="Unanchored chaining", zorder=4)
@@ -337,11 +336,11 @@ def make_f23_pipeline_diagnostics(out_dir: Path, preview_dir: Path | None) -> No
 
     leg_c = ax_c.legend(
         loc="upper left",
-        fontsize=8.4,
-        handlelength=1.8,
-        labelspacing=0.32,
-        borderpad=0.42,
-        handletextpad=0.50,
+        fontsize=7.4,
+        handlelength=1.5,
+        labelspacing=0.26,
+        borderpad=0.34,
+        handletextpad=0.45,
     )
     ps.style_legend(leg_c)
 

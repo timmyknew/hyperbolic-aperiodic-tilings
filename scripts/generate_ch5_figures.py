@@ -151,7 +151,7 @@ def uhp_half_turn_edge(z: complex, p: complex, q: complex) -> complex:
 # ---------------------------------------------------------------------------
 def make_f14_area_curve(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 4.45))
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.85))
     ax = fig.add_axes([0.105, 0.145, 0.870, 0.815])
 
     a_max = 4.00
@@ -354,7 +354,7 @@ def make_f14_area_curve(out_dir: Path, preview_dir: Path | None) -> None:
 # ---------------------------------------------------------------------------
 def make_f15_redblue_matching(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 7.05))
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 5.15))
 
     ax_a = fig.add_axes([0.025, 0.515, 0.445, 0.435])
     ax_zoom = fig.add_axes([0.215, 0.585, 0.245, 0.195])
@@ -1112,7 +1112,7 @@ def make_f17_p2_dual_showcase(out_dir: Path, preview_dir: Path | None) -> None:
 # ---------------------------------------------------------------------------
 def make_f18_parameter_map(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 4.20))
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.65))
     ax = fig.add_axes([0.235, 0.16, 0.740, 0.65])
 
     a_max = 3.65

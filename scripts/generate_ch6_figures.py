@@ -99,13 +99,13 @@ def make_f19(out_dir: Path, preview_dir: Path | None) -> None:
     gamma = 0.5
     verts, beta, h1, h2, ell = v6.build_rhombus_disk(gamma)
     A1, A2, A3, A4 = verts
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 7.15))
-    ax_a = fig.add_axes([0.025, 0.530, 0.520, 0.435])
-    ax_b = fig.add_axes([0.600, 0.540, 0.375, 0.420])
-    ax_c = fig.add_axes([0.140, 0.068, 0.720, 0.445])
-    fig.text(0.020, 0.962, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.560, 0.962, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.020, 0.495, "(c)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 4.65))
+    ax_a = fig.add_axes([0.025, 0.545, 0.520, 0.420])
+    ax_b = fig.add_axes([0.600, 0.552, 0.375, 0.408])
+    ax_c = fig.add_axes([0.140, 0.102, 0.720, 0.405])
+    fig.text(0.020, 0.960, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.560, 0.960, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.506, "(c)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     leg_handles = [
         Patch(facecolor=ps.FILL_BLUE, edgecolor=ps.CHARCOAL, lw=0.6, label=r"Isosceles $P$ ($\gamma$-sector)"),
@@ -292,11 +292,11 @@ def make_f21(out_dir: Path, preview_dir: Path | None) -> None:
     cos_deg = (math.cosh(2 * ell) * math.cosh(diag) - math.cosh(ell)) / (math.sinh(2 * ell) * math.sinh(diag))
     phi_deg = math.acos(max(-1.0, min(1.0, cos_deg)))
 
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 7.05))
-    ax_a = fig.add_axes([0.140, 0.515, 0.720, 0.455])
-    ax_b = fig.add_axes([0.145, 0.125, 0.805, 0.340])
-    fig.text(0.020, 0.962, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.020, 0.468, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 4.60))
+    ax_a = fig.add_axes([0.140, 0.542, 0.720, 0.428])
+    ax_b = fig.add_axes([0.145, 0.162, 0.805, 0.305])
+    fig.text(0.020, 0.960, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.488, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     leg_handles = [
         Line2D([0], [0], color=ps.CHARCOAL, lw=0.85, dashes=ps.DASH_AUX, label=r"Regular $Q'$ ($\varphi_0$)"),

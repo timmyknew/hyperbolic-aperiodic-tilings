@@ -68,9 +68,9 @@ def _disk_polygon_pts(verts: list[complex], pts_per_edge: int = 48) -> np.ndarra
 def make_f4_compact_quotient(out_dir: Path, preview_dir: Path | None) -> None:
     """F4: Periodic cocompact tessellation in D and finite-M quotient surface S."""
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 7.00))
-    ax_d = fig.add_axes([0.160, 0.505, 0.680, 0.465])
-    ax_s = fig.add_axes([0.060, 0.025, 0.880, 0.390])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 4.65))
+    ax_d = fig.add_axes([0.160, 0.505, 0.680, 0.460])
+    ax_s = fig.add_axes([0.060, 0.025, 0.880, 0.385])
 
     ps.setup_geometric_axes(ax_d, (-1.12, 1.12), (-1.12, 1.12))
     ps.setup_geometric_axes(ax_s, (-1.68, 1.68), (-1.05, 1.05))
@@ -596,10 +596,10 @@ def _penrose_tile_boundary(scale: float = 1.0, shift_x: float = 0.0) -> tuple[np
 def make_f6_penrose_imbalance(out_dir: Path, preview_dir: Path | None) -> None:
     """F6: Penrose's non-convex indentation imbalance vs. convex red-blue edges in P_{0.05}."""
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 6.85))
-    ax_a = fig.add_axes([0.160, 0.530, 0.680, 0.440])
-    ax_b = fig.add_axes([0.050, 0.045, 0.370, 0.425])
-    ax_z = fig.add_axes([0.480, 0.075, 0.470, 0.375])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 4.65))
+    ax_a = fig.add_axes([0.150, 0.530, 0.700, 0.435])
+    ax_b = fig.add_axes([0.045, 0.045, 0.375, 0.420])
+    ax_z = fig.add_axes([0.475, 0.075, 0.475, 0.370])
 
     fig.text(0.020, 0.962, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
     fig.text(0.020, 0.465, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)

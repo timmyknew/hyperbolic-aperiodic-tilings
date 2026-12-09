@@ -242,7 +242,7 @@ def make_f7_pa_gallery_n(out_dir: Path, preview_dir: Path | None) -> None:
 # ---------------------------------------------------------------------------
 def make_f8_pa_anatomy(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 6.95))
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 4.65))
     ax_a = fig.add_axes([0.025, 0.545, 0.950, 0.420])
     ax_b = fig.add_axes([0.140, 0.045, 0.720, 0.455])
 
@@ -546,7 +546,7 @@ def make_f9_pa_evolution_a(out_dir: Path, preview_dir: Path | None) -> None:
 # ---------------------------------------------------------------------------
 def make_f10_horizontal_strip(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 6.80))
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 4.65))
     ax_h = fig.add_axes([0.020, 0.640, 0.960, 0.315])
     ax_d = fig.add_axes([0.120, 0.025, 0.760, 0.560])
 
