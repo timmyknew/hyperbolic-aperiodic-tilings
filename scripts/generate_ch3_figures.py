@@ -68,15 +68,15 @@ def _disk_polygon_pts(verts: list[complex], pts_per_edge: int = 48) -> np.ndarra
 def make_f4_compact_quotient(out_dir: Path, preview_dir: Path | None) -> None:
     """F4: Periodic cocompact tessellation in D and finite-M quotient surface S."""
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.20))
-    ax_d = fig.add_axes([0.012, 0.11, 0.440, 0.80])
-    ax_s = fig.add_axes([0.520, 0.11, 0.470, 0.80])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 7.00))
+    ax_d = fig.add_axes([0.160, 0.505, 0.680, 0.465])
+    ax_s = fig.add_axes([0.060, 0.025, 0.880, 0.390])
 
     ps.setup_geometric_axes(ax_d, (-1.12, 1.12), (-1.12, 1.12))
     ps.setup_geometric_axes(ax_s, (-1.68, 1.68), (-1.05, 1.05))
 
-    fig.text(0.012, 0.92, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.520, 0.92, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.962, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.415, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     # 1. Canonical regular octagon D_8 in D (interior angles pi/4, r8 = 2^{-1/4})
     r8 = 2.0 ** (-0.25)
@@ -190,18 +190,18 @@ def make_f4_compact_quotient(out_dir: Path, preview_dir: Path | None) -> None:
         clip_on=False,
     )
 
-    # Mapping arrow between panels
+    # Mapping arrow between top (a) and bottom (b) panels
     fig.add_artist(
         FancyArrowPatch(
-            (0.450, 0.50),
-            (0.520, 0.50),
+            (0.500, 0.462),
+            (0.500, 0.420),
             transform=fig.transFigure,
-            arrowstyle="->,head_length=4.4,head_width=2.7",
+            arrowstyle="->,head_length=4.5,head_width=2.8",
             lw=0.85,
             color=ps.CHARCOAL,
         )
     )
-    fig.text(0.485, 0.54, r"$\Gamma\backslash\cdot$", ha="center", va="bottom", fontsize=ps.FONT_SMALL, color=ps.CHARCOAL)
+    fig.text(0.528, 0.441, r"$\Gamma\backslash\cdot$", ha="left", va="center", fontsize=ps.FONT_SMALL, color=ps.CHARCOAL)
 
     # 2. Panel (b): Closed orientable genus-2 surface S = Gamma \ H^2 with finite M = 8 tiles
     th = np.linspace(0.0, 2.0 * math.pi, 600)
@@ -596,13 +596,13 @@ def _penrose_tile_boundary(scale: float = 1.0, shift_x: float = 0.0) -> tuple[np
 def make_f6_penrose_imbalance(out_dir: Path, preview_dir: Path | None) -> None:
     """F6: Penrose's non-convex indentation imbalance vs. convex red-blue edges in P_{0.05}."""
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.25))
-    ax_a = fig.add_axes([0.020, 0.13, 0.440, 0.77])
-    ax_b = fig.add_axes([0.495, 0.13, 0.235, 0.77])
-    ax_z = fig.add_axes([0.755, 0.17, 0.230, 0.68])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 6.85))
+    ax_a = fig.add_axes([0.160, 0.530, 0.680, 0.440])
+    ax_b = fig.add_axes([0.050, 0.045, 0.370, 0.425])
+    ax_z = fig.add_axes([0.480, 0.075, 0.470, 0.375])
 
-    fig.text(0.020, 0.92, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.495, 0.92, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.962, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.465, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     # ---------------- Panel (a): Penrose non-convex binary tile in H ----------------
     xlim_a = (-0.36, 2.42)

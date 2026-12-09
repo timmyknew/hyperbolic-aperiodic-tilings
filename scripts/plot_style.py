@@ -8,7 +8,7 @@ Implements the unified illustration specification across Figures F1--F23:
   - Edge-pairing palette: top arc in deep blue (#1F4E9C), bottom arcs in crimson (#C8102E),
     vertical edges in charcoal (#2B2B2B), with direct text/symbol labels for grayscale readability.
   - Layer fills: pastel blue (#DBE7F5), apricot (#F6E3C6), green (#D9ECDC), purple (#ECDCEF).
-  - Typography: Times New Roman for English text and Computer Modern ('cm') for LaTeX math,
+  - Typography: Times New Roman for English text and STIX ('stix') for Unicode-clean LaTeX math,
     sized 1:1 to xmumthesis textwidth = 6.0 in (labels 9--10 pt, no post-scaling distortion).
 """
 
@@ -83,7 +83,7 @@ def apply_style() -> None:
             "font.family": "serif",
             "font.serif": ["Times New Roman", "Times", "STIXGeneral", "DejaVu Serif"],
             "font.size": FONT_LABEL,
-            "mathtext.fontset": "cm",  # Matches Thesis.tex (\usepackage[no-math]{fontspec})
+            "mathtext.fontset": "stix",  # Times-matched Unicode math (avoids legacy CM Type 1 CMap garbling)
             "axes.edgecolor": CHARCOAL,
             "axes.linewidth": LW_NORMAL,
             "xtick.labelsize": FONT_SMALL,

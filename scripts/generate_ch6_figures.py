@@ -99,12 +99,13 @@ def make_f19(out_dir: Path, preview_dir: Path | None) -> None:
     gamma = 0.5
     verts, beta, h1, h2, ell = v6.build_rhombus_disk(gamma)
     A1, A2, A3, A4 = verts
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 2.98))
-    ax_a = fig.add_axes([0.005, 0.13, 0.365, 0.78])
-    ax_b = fig.add_axes([0.388, 0.13, 0.205, 0.78])
-    ax_c = fig.add_axes([0.625, 0.13, 0.365, 0.78])
-    for ax, tag, x in ((ax_a, "(a)", 0.01), (ax_b, "(b)", 0.388), (ax_c, "(c)", 0.625)):
-        fig.text(x, 0.925, tag, fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 7.15))
+    ax_a = fig.add_axes([0.025, 0.530, 0.520, 0.435])
+    ax_b = fig.add_axes([0.600, 0.540, 0.375, 0.420])
+    ax_c = fig.add_axes([0.140, 0.068, 0.720, 0.445])
+    fig.text(0.020, 0.962, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.560, 0.962, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.495, "(c)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     leg_handles = [
         Patch(facecolor=ps.FILL_BLUE, edgecolor=ps.CHARCOAL, lw=0.6, label=r"Isosceles $P$ ($\gamma$-sector)"),
@@ -209,8 +210,12 @@ def make_f20(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
     patch = grow_n4(3)
     rec = v6.exact_patch_recurrence(4, 13, 4)
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.12))
-    xs = (0.005, 0.338, 0.671)
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 7.35))
+    panel_boxes = [
+        (0.020, 0.545, 0.460, 0.375, 0.250, 0.525, 0.500, 0.020, 0.910),
+        (0.520, 0.545, 0.460, 0.375, 0.750, 0.525, 0.500, 0.520, 0.910),
+        (0.140, 0.072, 0.720, 0.405, 0.500, 0.044, 0.014, 0.020, 0.462),
+    ]
 
     leg_handles = [
         Patch(facecolor=RING_FILLS[0], edgecolor=ps.RED, lw=1.0, label=r"Initial $\Omega_1$"),
@@ -222,7 +227,7 @@ def make_f20(out_dir: Path, preview_dir: Path | None) -> None:
     leg = fig.legend(
         handles=leg_handles,
         loc="upper center",
-        bbox_to_anchor=(0.5, 0.995),
+        bbox_to_anchor=(0.5, 0.996),
         ncol=5,
         fontsize=8.6,
         handlelength=1.4,
@@ -236,7 +241,8 @@ def make_f20(out_dir: Path, preview_dir: Path | None) -> None:
     # Recentering isometry for panel (c): move a boundary vertex of Omega_2 to the origin
     piv = patch.bnds[1][len(patch.bnds[1]) // 8].pos
     for idx, r_show in enumerate((2, 3, 4)):
-        ax = fig.add_axes([xs[idx], 0.145, 0.324, 0.695])
+        bx, by, bw, bh, cx_lbl, y_title, y_stat, tx, ty = panel_boxes[idx]
+        ax = fig.add_axes([bx, by, bw, bh])
         ps.setup_geometric_axes(ax, (-1.07, 1.07), (-1.07, 1.07))
         recentre = idx == 2
         f_map = (lambda z: v6.disk_to_origin(piv, z)) if recentre else (lambda z: z)
@@ -257,15 +263,15 @@ def make_f20(out_dir: Path, preview_dir: Path | None) -> None:
         ps.draw_disk_boundary(ax, show_label=(idx == 0), label_angle_deg=42.0)
         M, V, B = rec[r_show - 1]
         if recentre:
-            ps.draw_point(ax, 0j, color=ps.RED, size=2.8, zorder=9)
-            fig.text(xs[idx] + 0.162, 0.082, r"$\Omega_4$ re-centered at $\partial\Omega_2$",
-                     ha="center", fontsize=9.2)
+            ps.draw_point(ax, 0j, color=ps.RED, size=3.0, zorder=9)
+            fig.text(cx_lbl, y_title, r"$\Omega_4$ re-centered at $\partial\Omega_2$",
+                     ha="center", fontsize=9.6)
         else:
-            fig.text(xs[idx] + 0.162, 0.082, rf"$\Omega_{r_show}$", ha="center", fontsize=ps.FONT_LABEL)
-        fig.text(xs[idx] + 0.162, 0.014,
+            fig.text(cx_lbl, y_title, rf"$\Omega_{r_show}$", ha="center", fontsize=ps.FONT_LABEL)
+        fig.text(cx_lbl, y_stat,
                  rf"$M_{r_show}={fmt(M)},\ V_{r_show}={fmt(V)},\ B_{r_show}={fmt(B)}$",
-                 ha="center", fontsize=8.6)
-        fig.text(xs[idx] + 0.005, 0.845, f"({'abc'[idx]})", fontsize=ps.FONT_PANEL, fontweight="bold",
+                 ha="center", fontsize=8.9)
+        fig.text(tx, ty, f"({'abc'[idx]})", fontsize=ps.FONT_PANEL, fontweight="bold",
                  color=ps.BOUNDARY_INK)
     ps.save_figure(fig, out_dir / "fig_ch6_layer_growth.pdf", (preview_dir / "F20.png") if preview_dir else None)
     print("[OK] F20")
@@ -286,11 +292,11 @@ def make_f21(out_dir: Path, preview_dir: Path | None) -> None:
     cos_deg = (math.cosh(2 * ell) * math.cosh(diag) - math.cosh(ell)) / (math.sinh(2 * ell) * math.sinh(diag))
     phi_deg = math.acos(max(-1.0, min(1.0, cos_deg)))
 
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.35))
-    ax_a = fig.add_axes([0.005, 0.16, 0.415, 0.76])
-    ax_b = fig.add_axes([0.535, 0.235, 0.440, 0.685])
-    fig.text(0.01, 0.935, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.450, 0.935, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 7.05))
+    ax_a = fig.add_axes([0.140, 0.515, 0.720, 0.455])
+    ax_b = fig.add_axes([0.145, 0.125, 0.805, 0.340])
+    fig.text(0.020, 0.962, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.468, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     leg_handles = [
         Line2D([0], [0], color=ps.CHARCOAL, lw=0.85, dashes=ps.DASH_AUX, label=r"Regular $Q'$ ($\varphi_0$)"),
@@ -389,18 +395,18 @@ def pa_vertices_uhp(n: int, a: float, scale: float = 1.0, shift_x: float = 0.0) 
 def make_f22(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
     patch = grow_n5(2)
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.35))
-    ax_l = fig.add_axes([0.025, 0.08, 0.450, 0.80])
-    ax_r = fig.add_axes([0.525, 0.08, 0.450, 0.80])
-    fig.text(0.015, 0.92, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.515, 0.92, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 7.45))
+    ax_l = fig.add_axes([0.140, 0.530, 0.720, 0.425])
+    ax_r = fig.add_axes([0.140, 0.042, 0.720, 0.425])
+    fig.text(0.020, 0.962, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.478, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
-    ax_l.text(0.5, 1.03, r"Theorem 4: $\Omega_3$ ($2\,871$ tiles)", transform=ax_l.transAxes,
-              ha="center", va="bottom", fontsize=9.6, fontweight="bold", color=ps.BOUNDARY_INK)
-    ax_r.text(0.5, 1.03, r"Theorem 5: $\{g_{l,m}(P_1)\}$ ($a = 1$)", transform=ax_r.transAxes,
-              ha="center", va="bottom", fontsize=9.6, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.25, 0.018, "Radially isotropic toward all of $\\partial\\mathbb{D}$", ha="center", fontsize=8.9, color=ps.CHARCOAL)
-    fig.text(0.75, 0.018, "Horocyclic bands funneling to $\\zeta = 1$", ha="center", fontsize=8.9, color=ps.CHARCOAL)
+    ax_l.text(0.5, 1.02, r"Theorem 4: $\Omega_3$ ($2\,871$ tiles)", transform=ax_l.transAxes,
+              ha="center", va="bottom", fontsize=10.0, fontweight="bold", color=ps.BOUNDARY_INK)
+    ax_r.text(0.5, 1.02, r"Theorem 5: $\{g_{l,m}(P_1)\}$ ($a = 1$)", transform=ax_r.transAxes,
+              ha="center", va="bottom", fontsize=10.0, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.50, 0.506, "Radially isotropic toward all of $\\partial\\mathbb{D}$", ha="center", fontsize=9.2, color=ps.CHARCOAL)
+    fig.text(0.50, 0.012, "Horocyclic bands funneling to $\\zeta = 1$", ha="center", fontsize=9.2, color=ps.CHARCOAL)
 
     ps.setup_geometric_axes(ax_l, (-1.08, 1.08), (-1.08, 1.08))
     draw_tiles(ax_l, patch.tiles, fill_of=lambda t: RING_FILLS[t["ring"]], lw_base=0.5, min_span=0.004)

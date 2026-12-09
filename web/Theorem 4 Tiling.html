@@ -1287,7 +1287,9 @@ function noteFor(step){
     X.push('<div class="calc"><div class="ln">' + rec + '</div><div class="ln"><span class="note">with the slider value: ' + recipeCheck() + '</span></div></div>');
     if (small) X.push('<p>Because ' + m('<i>γ</i> ∉ ℚπ') + ', this is the only way to make ' + m('2π') + ' from these angles, and no combination makes ' + m('π') + '. So every vertex of every tiling by this ' + tile + ' has exactly this recipe.</p>');
     else X.push('<p>The recipe uses 4 corners ' + m('<i>α</i>' + sub(1)) + ' and 3 of every other corner.</p>');
-    X.push('<p>Every angle is at most ' + m('π/2') + ' (largest here: ' + deg(Math.max.apply(null, s.measured)) + '), and all sides are equal, so Corollary 3 applies: the tile tiles ' + m('ℍ<sup>2</sup>') + '.</p>');
+    X.push(n === 3
+      ? '<p>For ' + m('<i>n</i> = 3') + ', the isosceles triangle ' + m('<i>P</i>') + ' is not equilateral; Corollary 3 applies to the equilateral rhombus ' + m('<i>Q</i>') + ' (all sides equal and angles ' + m('<i>γ</i>, 2<i>β</i> ≤ π/2') + ', largest here: ' + deg(Math.max.apply(null, s.measured)) + '), and bisecting each rhombus along ' + m('<i>BC</i>') + ' yields the tiling by ' + m('<i>P</i>') + ' (Proposition 6.1).</p>'
+      : '<p>Every angle is at most ' + m('π/2') + ' (largest here: ' + deg(Math.max.apply(null, s.measured)) + '), and all sides are equal, so Corollary 3 applies: the tile tiles ' + m('ℍ<sup>2</sup>') + '.</p>');
   } else if (step === 3){
     X.push('<p>Every vertex has the same ' + atV + ' ' + tiles + ' around it: ' + (n === 3 ? '7 with corner ' + m('<i>γ</i>') + ' and 12 with corner ' + m('<i>β</i>') : n === 4 ? '7 with corner ' + m('<i>γ</i>') + ' (blue) and 6 with corner ' + m('2<i>β</i>') + ' (orange)' : '4 with corner ' + m('<i>α</i>' + sub(1)) + ' (blue) and 3 with each other corner (orange)') + '.</p>');
     X.push('<p>Each coloured piece is one whole ' + tile + ', a copy of the tile from step 1. ' + (st.model === 'uhp' ? 'Only its corner at the centre fits in the window: the tiles are big, so their other corners lie far above the window or close to ' + m('ℝ') + '.' : 'One corner is at the centre; the others are at its far end, near the boundary circle (the tiles are big, so they reach almost to the edge).') + ' The numbers count the ' + tiles + ' around the vertex; hover over one to see which of its corners is at the centre.</p>');
@@ -1297,7 +1299,16 @@ function noteFor(step){
   } else if (step >= 4 && step <= 6){
     const r = step - 3;
     if (r > P.rings){
-      X.push('<p>For ' + m('<i>n</i> = ' + n) + ' the page stops at ' + m('Ω' + sub(P.rings + 1)) + ': the next round would have about ' + (n === 5 ? '115,000' : '250,000') + ' tiles. The picture shows ' + m('Ω' + sub(P.rings + 1)) + '.</p>');
+      // Exact recurrence from Proposition 6.2 (eq. 6.2): (M_1, V_1, B_1) = (1, 0, n), s = 3n + 1
+      let rM = 1, rV = 0, rB = n;
+      const degS = 3 * n + 1;
+      for (let t = 1; t <= P.rings + 1; t++){
+        const nV = rV + rB;
+        const nM = (1 - n) * rM + degS * rV + (degS - 1) * rB;
+        const nB = (n - 2) * nM - 2 * nV + 2;
+        rM = nM; rV = nV; rB = nB;
+      }
+      X.push('<p>For ' + m('<i>n</i> = ' + n) + ' the page stops at ' + m('Ω' + sub(P.rings + 1)) + ': by the exact recurrence (Proposition 6.2), the next round ' + m('Ω' + sub(P.rings + 2)) + ' has ' + rM.toLocaleString('en-US') + ' tiles. The picture shows ' + m('Ω' + sub(P.rings + 1)) + '.</p>');
     } else {
       const c = P.counts;
       X.push('<p>' + m('Ω' + sub(r) + ' → Ω' + sub(r + 1)) + ': walk once around the boundary of ' + m('Ω' + sub(r)) + ' (thick line). At each boundary vertex add a fan of new ' + tiles + ' that fills the angle there up to the recipe. The new ' + tiles + ' appear in the order they are placed.</p>');
@@ -1357,14 +1368,14 @@ function numbersFor(step){
     X.push('<h3>Symmetry test</h3>');
     if (!R || !R.u){ X.push('<p class="muted small">Pick ' + m('<i>u</i>') + ' and ' + m('<i>v</i>') + '.</p>'); return X.join(''); }
     if (!R.v){ X.push('<p class="small">' + m('<i>u</i>') + ' chosen. Now click ' + m('<i>v</i>') + ', a vertex of the same colour.</p>'); return X.join(''); }
-    if (R.differ){ X.push('<p class="small">' + m('<i>u</i>') + ' and ' + m('<i>v</i>') + ' have different stars (different colours), so no isometry can match them, and certainly none is a symmetry.</p>'); return X.join(''); }
+    if (R.differ){ X.push('<p class="small">' + m('<i>u</i>') + ' and ' + m('<i>v</i>') + ' have different cyclic stars (different colours), so no orientation-preserving isometry can match them, and no orientation-preserving symmetry carries ' + m('<i>u</i>') + ' to ' + m('<i>v</i>') + '.</p>'); return X.join(''); }
     const nm = n === 3 ? 'rhombi' : n === 4 ? 'rhombi' : 'tiles';
     X.push('<p class="small">Both stars: the same ' + P.full + ' ' + nm + ' in the same cyclic order. Ways to match them: ' + R.all.length + '.' + (n === 3 ? ' (Tested on the rhombi; the triangles pair up into them.)' : '') + '</p>');
     X.push('<div class="tw"><table><thead><tr><th>' + m('<i>g</i>') + '</th><th class="r">tiles matched</th><th class="r">first miss at distance</th></tr></thead><tbody>');
     R.all.forEach((r, i) => { X.push('<tr><td>' + (i + 1) + (r === R.res ? ' (shown)' : '') + '</td><td class="r num">' + r.matches.length + '</td><td class="r num">' + (r.miss >= 0 ? r.missD.toFixed(2) : 'none in the patch') + '</td></tr>'); });
     X.push('</tbody></table></div>');
     const allFail = R.all.every(r => r.miss >= 0);
-    X.push('<div class="flags"><div class="flag ' + (allFail ? 'good' : 'warn') + '"><span class="dot"></span><span>' + (allFail ? 'Every way to match the stars fails, so no symmetry of the tiling carries ' + m('<i>u</i>') + ' to ' + m('<i>v</i>') + '.' : 'Some isometry matched every tile inside the patch, so the patch is too small to decide for this pair.') + '</span></div></div>');
+    X.push('<div class="flags"><div class="flag ' + (allFail ? 'good' : 'warn') + '"><span class="dot"></span><span>' + (allFail ? 'Every orientation-preserving way to match these two stars fails, so no orientation-preserving symmetry of the tiling carries ' + m('<i>u</i>') + ' to ' + m('<i>v</i>') + '.' : 'Some orientation-preserving isometry matched every tile inside the patch, so the patch is too small to decide for this pair.') + '</span></div></div>');
     X.push('<p class="small muted" style="margin-top:10px"><span class="sw" style="background:color-mix(in srgb, var(--good) 30%, transparent);border-color:var(--good)"></span>images that land exactly on tiles; <span class="sw" style="border:2px dashed var(--red)"></span>the first image that cuts across tiles.</p>');
     return X.join('');
   }
@@ -1395,7 +1406,7 @@ function numbersFor(step){
   X.push('<div class="flags">');
   X.push('<div class="flag ' + (okClose ? 'good' : 'warn') + '"><span class="dot"></span><span>Every fan closes up (worst gap ' + Math.max.apply(null, P.closing).toExponential(1) + ').</span></div>');
   X.push('<div class="flag ' + (okSum ? 'good' : 'warn') + '"><span class="dot"></span><span>All ' + P.check.interior + ' vertices inside have angle sum ' + m('2π') + '.</span></div>');
-  X.push('<div class="flag ' + (okRight ? 'good' : 'warn') + '"><span class="dot"></span><span>Every angle ' + m('≤ π/2') + ' and all sides equal, as Corollary 3 needs.</span></div>');
+  X.push('<div class="flag ' + (okRight ? 'good' : 'warn') + '"><span class="dot"></span><span>' + (n === 3 ? 'Rhombus ' + m('<i>Q</i>') + ' has angles ' + m('≤ π/2') + ' and equal sides (Corollary 3), then bisects into ' + m('<i>P</i>') + '.' : 'Every angle ' + m('≤ π/2') + ' and all sides equal, as Corollary 3 needs.') + '</span></div>');
   X.push('</div><p class="small muted" style="margin-top:10px">Computed in this page, in double precision (built in ' + Math.round(P.ms) + ' ms). The Python program ' + m('theorem4_tiling.py') + ' does the same with 60 digits.</p>');
   return X.join('');
 }

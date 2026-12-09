@@ -41,9 +41,9 @@ DEFAULT_OUT_DIR = SCRIPT_DIR.parent / "figures"
 def make_f1_geodesics_parallelism(out_dir: Path, preview_dir: Path | None) -> None:
     """F1: Geodesics, asymptotic parallelism, and ultraparallelism in H and D."""
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.18))
-    ax_h = fig.add_axes([0.020, 0.18, 0.515, 0.72])
-    ax_d = fig.add_axes([0.575, 0.12, 0.410, 0.78])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 6.85))
+    ax_h = fig.add_axes([0.020, 0.605, 0.960, 0.345])
+    ax_d = fig.add_axes([0.160, 0.070, 0.680, 0.480])
 
     xlim_h = (-2.78, 2.88)
     ylim_h = (0.0, 2.30)
@@ -51,8 +51,8 @@ def make_f1_geodesics_parallelism(out_dir: Path, preview_dir: Path | None) -> No
     ps.setup_geometric_axes(ax_d, (-1.15, 1.20), (-1.14, 1.14))
 
     # Aligned panel headers
-    fig.text(0.020, 0.92, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.575, 0.92, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.962, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.532, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     # Clear shared legend bar at bottom
     leg_handles = [
@@ -63,7 +63,7 @@ def make_f1_geodesics_parallelism(out_dir: Path, preview_dir: Path | None) -> No
     leg = fig.legend(
         handles=leg_handles,
         loc="lower center",
-        bbox_to_anchor=(0.5, 0.008),
+        bbox_to_anchor=(0.5, 0.006),
         ncol=3,
         fontsize=ps.FONT_SMALL,
         handlelength=2.1,
@@ -229,17 +229,17 @@ def make_f1_geodesics_parallelism(out_dir: Path, preview_dir: Path | None) -> No
     ps.label_text(ax_d, -0.54, 0.23, "ultraparallel", color=ps.CHARCOAL, fontsize=ps.FONT_SMALL)
     ps.label_text(ax_d, -0.95, 0.96, r"$\mathbb{D}$", color=ps.BOUNDARY_INK)
 
-    # Mapping arrow between panels
+    # Mapping arrow between top (a) and bottom (b) panels
     arrow = FancyArrowPatch(
-        (0.525, 0.51),
-        (0.580, 0.51),
+        (0.500, 0.578),
+        (0.500, 0.542),
         transform=fig.transFigure,
         arrowstyle="->,head_length=4.5,head_width=2.8",
-        lw=0.8,
+        lw=0.85,
         color=ps.CHARCOAL,
     )
     fig.add_artist(arrow)
-    fig.text(0.552, 0.555, r"$\Phi$", ha="center", va="bottom", fontsize=ps.FONT_LABEL, color=ps.CHARCOAL)
+    fig.text(0.525, 0.560, r"$\Phi$", ha="left", va="center", fontsize=ps.FONT_LABEL, color=ps.CHARCOAL)
 
     pdf_out = out_dir / "fig_ch2_geodesics_parallelism.pdf"
     png_out = (preview_dir / "F1_preview.png") if preview_dir else None
@@ -250,10 +250,10 @@ def make_f1_geodesics_parallelism(out_dir: Path, preview_dir: Path | None) -> No
 def make_f2_cayley_grid(out_dir: Path, preview_dir: Path | None) -> None:
     """F2: Conformal transfer of horocycle/geodesic grids and COMPLETE concentric hyperbolic circles."""
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.30))
-    ax_h = fig.add_axes([0.020, 0.17, 0.395, 0.73])
-    ax_d = fig.add_axes([0.465, 0.13, 0.355, 0.78])
-    ax_zoom = fig.add_axes([0.835, 0.25, 0.152, 0.54])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 7.20))
+    ax_h = fig.add_axes([0.160, 0.578, 0.680, 0.395])
+    ax_d = fig.add_axes([0.030, 0.078, 0.580, 0.405])
+    ax_zoom = fig.add_axes([0.655, 0.130, 0.305, 0.305])
 
     # Viewport sized so BOTH R_h = 1 and R_h = 2 around i are 100% complete closed circles!
     xlim_h = (-3.95, 3.95)
@@ -262,8 +262,8 @@ def make_f2_cayley_grid(out_dir: Path, preview_dir: Path | None) -> None:
     ps.setup_geometric_axes(ax_d, (-1.14, 1.15), (-1.14, 1.14))
 
     # Aligned panel headers
-    fig.text(0.020, 0.92, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.465, 0.92, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.964, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.488, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     leg_handles = [
         Line2D([0], [0], color=ps.BLUE, lw=0.95, dashes=ps.DASH_AUX, label=r"Horocycle $\mathrm{Im}\,z = 1$"),
@@ -274,11 +274,11 @@ def make_f2_cayley_grid(out_dir: Path, preview_dir: Path | None) -> None:
     leg = fig.legend(
         handles=leg_handles,
         loc="lower center",
-        bbox_to_anchor=(0.5, 0.006),
-        ncol=4,
-        fontsize=8.8,
-        handlelength=1.8,
-        columnspacing=1.0,
+        bbox_to_anchor=(0.5, 0.005),
+        ncol=2,
+        fontsize=ps.FONT_SMALL,
+        handlelength=2.0,
+        columnspacing=1.8,
     )
     ps.style_legend(leg)
 
@@ -450,17 +450,17 @@ def make_f2_cayley_grid(out_dir: Path, preview_dir: Path | None) -> None:
     )
     fig.add_artist(conn)
 
-    # Mapping arrow Phi between (a) and (b)
+    # Mapping arrow Phi between top (a) and bottom (b)
     arrow = FancyArrowPatch(
-        (0.425, 0.50),
-        (0.475, 0.50),
+        (0.500, 0.542),
+        (0.500, 0.506),
         transform=fig.transFigure,
-        arrowstyle="->,head_length=4.2,head_width=2.6",
-        lw=0.8,
+        arrowstyle="->,head_length=4.4,head_width=2.7",
+        lw=0.85,
         color=ps.CHARCOAL,
     )
     fig.add_artist(arrow)
-    fig.text(0.450, 0.545, r"$\Phi$", ha="center", va="bottom", fontsize=ps.FONT_LABEL, color=ps.CHARCOAL)
+    fig.text(0.525, 0.524, r"$\Phi$", ha="left", va="center", fontsize=ps.FONT_LABEL, color=ps.CHARCOAL)
 
     pdf_out = out_dir / "fig_ch2_cayley_grid.pdf"
     png_out = (preview_dir / "F2_preview.png") if preview_dir else None
@@ -471,13 +471,13 @@ def make_f2_cayley_grid(out_dir: Path, preview_dir: Path | None) -> None:
 def make_f3_gauss_bonnet(out_dir: Path, preview_dir: Path | None) -> None:
     """F3: Singly-asymptotic strip triangle Delta_infty and geodesic triangulation of a pentagon."""
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.05))
-    ax_a = fig.add_axes([0.020, 0.12, 0.460, 0.78])
-    ax_b = fig.add_axes([0.520, 0.12, 0.460, 0.78])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 6.75))
+    ax_a = fig.add_axes([0.130, 0.535, 0.740, 0.435])
+    ax_b = fig.add_axes([0.160, 0.045, 0.680, 0.435])
 
     # Aligned panel headers
-    fig.text(0.020, 0.92, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.520, 0.92, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.960, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.468, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     # ---------------- Panel (a): Singly-asymptotic strip Delta_infty in H ----------------
     xlim_a = (-1.45, 1.85)
