@@ -151,8 +151,8 @@ def uhp_half_turn_edge(z: complex, p: complex, q: complex) -> complex:
 # ---------------------------------------------------------------------------
 def make_f14_area_curve(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.85))
-    ax = fig.add_axes([0.105, 0.145, 0.870, 0.815])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.40))
+    ax = fig.add_axes([0.105, 0.165, 0.870, 0.795])
 
     a_max = 4.00
     ax.set_xlim(0.0, a_max)
@@ -224,8 +224,8 @@ def make_f14_area_curve(out_dir: Path, preview_dir: Path | None) -> None:
     )
     ps.label_text(
         ax,
-        2.05,
-        0.80,
+        1.82,
+        0.84,
         r"$n = 5$: $\frac{2}{\pi}\arctan(\frac{a}{2})$",
         color=ps.BLUE,
         fontsize=9.4,
@@ -354,17 +354,17 @@ def make_f14_area_curve(out_dir: Path, preview_dir: Path | None) -> None:
 # ---------------------------------------------------------------------------
 def make_f15_redblue_matching(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 5.15))
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.35))
 
-    ax_a = fig.add_axes([0.025, 0.515, 0.445, 0.435])
-    ax_zoom = fig.add_axes([0.215, 0.585, 0.245, 0.195])
-    ax_b1 = fig.add_axes([0.505, 0.745, 0.475, 0.215])
-    ax_b2 = fig.add_axes([0.505, 0.510, 0.475, 0.215])
-    ax_c = fig.add_axes([0.200, 0.025, 0.600, 0.445])
+    ax_a = fig.add_axes([0.012, 0.10, 0.300, 0.80])
+    ax_zoom = fig.add_axes([0.138, 0.21, 0.165, 0.36])
+    ax_b1 = fig.add_axes([0.338, 0.52, 0.325, 0.39])
+    ax_b2 = fig.add_axes([0.338, 0.07, 0.325, 0.39])
+    ax_c = fig.add_axes([0.685, 0.10, 0.302, 0.80])
 
-    fig.text(0.020, 0.962, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.500, 0.962, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.020, 0.460, "(c)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.012, 0.92, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.338, 0.92, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.685, 0.92, "(c)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     # ---------------- Panel (a): True 1:1 P_{0.10} (n = 5, ell_1 < ell_2 / 5) + bottom zoom ----------------
     n_val, a_small = 5, 0.10
@@ -461,7 +461,7 @@ def make_f15_redblue_matching(out_dir: Path, preview_dir: Path | None) -> None:
     ps.label_text(ax_b1, 0.12, 0.34, r"$v$", fontsize=9.4)
     ps.label_text(ax_b1, 0.12, -0.34, r"$v$", fontsize=9.4)
     ps.label_text(ax_b1, 0.86, 0.0, "red\u2013red\n" + r"($\times$)", color=ps.RED, fontsize=8.7, ha="left")
-    ps.label_text(ax_b1, -0.82, 0.0, r"gap $4\delta < u$", color=ps.RED, fontsize=8.7)
+    ps.label_text(ax_b1, -0.88, 0.0, r"gap $4\delta < u$", color=ps.RED, fontsize=8.5)
 
     # ---------------- Panel (b2): Blue-blue pairing blocked by outer uncolored sides ell_2 ----------------
     ps.setup_geometric_axes(ax_b2, (-1.28, 1.38), (-0.84, 0.88))
@@ -554,12 +554,12 @@ def make_f15_redblue_matching(out_dir: Path, preview_dir: Path | None) -> None:
 # ---------------------------------------------------------------------------
 def make_f16_angle_supply_demand(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 7.15))
-    ax_a = fig.add_axes([0.100, 0.555, 0.800, 0.405])
-    ax_b = fig.add_axes([0.140, 0.095, 0.720, 0.425])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.60))
+    ax_a = fig.add_axes([0.015, 0.16, 0.475, 0.75])
+    ax_b = fig.add_axes([0.525, 0.15, 0.460, 0.76])
 
-    fig.text(0.020, 0.962, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.020, 0.515, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.015, 0.93, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.525, 0.93, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     # Shared bottom legend bar making every sector and simplex symbol unmistakably clear
     leg_handles = [
@@ -752,8 +752,8 @@ def make_f16_angle_supply_demand(out_dir: Path, preview_dir: Path | None) -> Non
 
     ps.label_text(ax_b, q_I.real - 0.04, q_I.imag + 0.05, r"$(\frac{1}{2},0,\frac{1}{2})$", color=ps.GREEN, fontsize=8.8, ha="right")
     ps.label_text(ax_b, q_II.real + 0.04, q_II.imag + 0.03, r"$(0,\frac{1}{3},\frac{2}{3})$", color=ps.GREEN, fontsize=8.8, ha="left")
-    ps.label_text(ax_b, 0.44, 0.56, r"$\mathrm{conv}(C)$", color=ps.GREEN, fontsize=9.2)
-    ps.label_text(ax_b, 0.04, 0.77, r"$(-1,-2,1)\!\cdot\!p = 0$", color=ps.GREEN, fontsize=8.8, ha="left")
+    ps.label_text(ax_b, 0.54, 0.435, r"$\mathrm{conv}(C)$", color=ps.GREEN, fontsize=9.0)
+    ps.label_text(ax_b, -0.02, 0.81, r"$(-1,-2,1)\!\cdot\!p = 0$", color=ps.GREEN, fontsize=8.6, ha="left")
 
     ps.label_text(ax_b, 0.35, 0.19, r"$f_1\!=\!(\frac{2}{5},\frac{1}{5},\frac{2}{5})$" + "\n" + r"($n\!=\!5$)", color=ps.RED, fontsize=8.7, ha="center")
     ps.label_text(ax_b, f1_6.real + 0.06, f1_6.imag + 0.04, r"$f_1$ ($n\!=\!6$)", color=ps.RED, fontsize=8.7, ha="left")
@@ -770,19 +770,19 @@ def make_f16_angle_supply_demand(out_dir: Path, preview_dir: Path | None) -> Non
 # ---------------------------------------------------------------------------
 def make_f17_p2_dual_showcase(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 7.48))
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 4.85))
 
-    ax_a = fig.add_axes([0.025, 0.732, 0.950, 0.222])
-    ax_b = fig.add_axes([0.025, 0.422, 0.950, 0.228])
-    ax_c = fig.add_axes([0.020, 0.078, 0.460, 0.305])
-    ax_d = fig.add_axes([0.520, 0.078, 0.460, 0.305])
+    ax_a = fig.add_axes([0.020, 0.578, 0.460, 0.352])
+    ax_b = fig.add_axes([0.520, 0.578, 0.460, 0.352])
+    ax_c = fig.add_axes([0.030, 0.098, 0.440, 0.432])
+    ax_d = fig.add_axes([0.530, 0.098, 0.440, 0.432])
     for ax_p in (ax_b, ax_c, ax_d):
         ax_p.patch.set_alpha(0.0)
 
-    fig.text(0.020, 0.964, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.020, 0.664, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.020, 0.376, "(c)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.520, 0.376, "(d)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.945, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.520, 0.945, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.515, "(c)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.520, 0.515, "(d)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     leg_handles = [
         Line2D([0], [0], color=ps.BLUE, lw=ps.LW_EMPH + 0.25, label=r"Mother pentagon $P_2$"),
@@ -794,31 +794,31 @@ def make_f17_p2_dual_showcase(out_dir: Path, preview_dir: Path | None) -> None:
         loc="lower center",
         bbox_to_anchor=(0.5, 0.004),
         ncol=3,
-        fontsize=8.9,
+        fontsize=8.8,
         handlelength=1.9,
-        columnspacing=1.3,
+        columnspacing=1.25,
     )
     ps.style_legend(leg)
 
     ax_a.text(
         0.5,
-        1.02,
+        1.05,
         r"Hierarchical non-periodic $\{g_{l,m}(P_2)\}$",
         transform=ax_a.transAxes,
         ha="center",
         va="bottom",
-        fontsize=9.8,
+        fontsize=9.4,
         fontweight="bold",
         color=ps.BOUNDARY_INK,
     )
     ax_b.text(
         0.5,
-        1.02,
+        1.05,
         r"Cocompact $(2,2,2,4)$ periodic $\{\psi(P_2)\}$",
         transform=ax_b.transAxes,
         ha="center",
         va="bottom",
-        fontsize=9.8,
+        fontsize=9.4,
         fontweight="bold",
         color=ps.BOUNDARY_INK,
     )
@@ -1112,8 +1112,8 @@ def make_f17_p2_dual_showcase(out_dir: Path, preview_dir: Path | None) -> None:
 # ---------------------------------------------------------------------------
 def make_f18_parameter_map(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.65))
-    ax = fig.add_axes([0.235, 0.16, 0.740, 0.65])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.15))
+    ax = fig.add_axes([0.235, 0.185, 0.740, 0.610])
 
     a_max = 3.65
     ax.set_xlim(0.0, a_max)

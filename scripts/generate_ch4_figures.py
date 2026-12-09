@@ -144,10 +144,10 @@ def tangent_vec_uhp(p: complex, q: complex) -> complex:
 # ---------------------------------------------------------------------------
 def make_f7_pa_gallery_n(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 7.40))
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.60))
 
-    fig.text(0.060, 0.968, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.555, 0.968, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.006, 0.890, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.006, 0.450, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     leg_handles = [
         Line2D([0], [0], color=ps.BLUE, lw=ps.LW_EMPH, label="Top arc (blue)"),
@@ -158,11 +158,11 @@ def make_f7_pa_gallery_n(out_dir: Path, preview_dir: Path | None) -> None:
     leg = fig.legend(
         handles=leg_handles,
         loc="lower center",
-        bbox_to_anchor=(0.5, 0.005),
-        ncol=2,
-        fontsize=ps.FONT_SMALL,
-        handlelength=2.0,
-        columnspacing=1.8,
+        bbox_to_anchor=(0.5, 0.004),
+        ncol=4,
+        fontsize=8.8,
+        handlelength=1.75,
+        columnspacing=1.05,
     )
     ps.style_legend(leg)
 
@@ -172,22 +172,23 @@ def make_f7_pa_gallery_n(out_dir: Path, preview_dir: Path | None) -> None:
     ylim_d = (-1.12, 1.12)
 
     a_val = 1.0
-    for row, n_val in enumerate((5, 6, 7, 8)):
+    for col, n_val in enumerate((5, 6, 7, 8)):
         k_val = n_val - 3
-        y0_ax = 0.765 - row * 0.220
-        h_ax = 0.192
+        x0_ax = 0.032 + col * 0.244
+        w_ax = 0.232
 
-        ax_h = fig.add_axes([0.155, y0_ax, 0.375, h_ax])
-        ax_d = fig.add_axes([0.565, y0_ax - 0.004, 0.390, h_ax + 0.008])
+        ax_h = fig.add_axes([x0_ax, 0.535, w_ax, 0.380])
+        ax_d = fig.add_axes([x0_ax, 0.095, w_ax, 0.390])
         ps.setup_geometric_axes(ax_h, xlim_h, ylim_h)
         ps.setup_geometric_axes(ax_d, xlim_d, ylim_d)
 
-        fig.text(
-            0.015,
-            y0_ax + 0.50 * h_ax,
-            rf"$n = {n_val}$" + "\n" + rf"$(k = {k_val})$",
-            ha="left",
-            va="center",
+        ax_h.text(
+            0.5,
+            1.05,
+            rf"$n = {n_val}\ (k = {k_val})$",
+            transform=ax_h.transAxes,
+            ha="center",
+            va="bottom",
             fontsize=ps.FONT_SMALL,
             fontweight="bold",
             color=ps.BOUNDARY_INK,
@@ -201,35 +202,35 @@ def make_f7_pa_gallery_n(out_dir: Path, preview_dir: Path | None) -> None:
         poly_h = ps.polygon_boundary_uhp(verts, pts_per_edge=64)
         ps.assert_complete_in_viewport(poly_h, xlim_h, ylim_h, margin_x=0.12, margin_y_top=0.14, name=f"F7 H n={n_val}")
         ps.fill_complex_region(ax_h, poly_h, facecolor=ps.FILL_BLUE, zorder=2)
-        draw_pa_colored_edges_uhp(ax_h, verts, lw_arc=1.25, lw_vert=0.90, zorder=4)
+        draw_pa_colored_edges_uhp(ax_h, verts, lw_arc=1.20, lw_vert=0.88, zorder=4)
 
         for v_pt in verts:
-            ps.draw_point(ax_h, v_pt, size=2.5, zorder=8)
+            ps.draw_point(ax_h, v_pt, size=2.4, zorder=8)
 
         ps.draw_uhp_boundary(
             ax_h,
             xlim_h,
             ticks=[(0.0, r"$0$"), (float(k_val), rf"${k_val}$")],
-            show_label=(row == 3),
+            show_label=(col == 3),
             label_pos=(6.18, 0.16),
         )
-        ps.label_text(ax_h, -0.16, 0.96, r"$A_1$", fontsize=8.8, ha="right")
-        ps.label_text(ax_h, -0.16, float(k_val) + 0.10, rf"$A_{{{n_val}}}$", fontsize=8.8, ha="right")
-        ps.label_text(ax_h, k_val + 0.16, float(k_val) - 0.05, rf"$y\!=\!{k_val}$", color=ps.AUX_GRAY, fontsize=8.5, ha="left")
+        ps.label_text(ax_h, -0.16, 0.96, r"$A_1$", fontsize=8.6, ha="right")
+        ps.label_text(ax_h, -0.16, float(k_val) + 0.10, rf"$A_{{{n_val}}}$", fontsize=8.6, ha="right")
+        ps.label_text(ax_h, k_val + 0.16, float(k_val) - 0.05, rf"$y\!=\!{k_val}$", color=ps.AUX_GRAY, fontsize=8.2, ha="left")
 
-        # Right panel in D
+        # Bottom panel in D
         draw_horocycle_disk(ax_d, 1.0)
         draw_horocycle_disk(ax_d, float(k_val))
         poly_d = pa_boundary_disk(verts, pts_per_edge=48)
         ps.fill_complex_region(ax_d, poly_d, facecolor=ps.FILL_BLUE, zorder=2)
-        draw_pa_colored_edges_disk(ax_d, verts, lw_arc=1.20, lw_vert=0.85, zorder=4)
-        ps.draw_disk_boundary(ax_d, show_label=(row == 3), label_angle_deg=46.0)
+        draw_pa_colored_edges_disk(ax_d, verts, lw_arc=1.15, lw_vert=0.82, zorder=4)
+        ps.draw_disk_boundary(ax_d, show_label=(col == 3), label_angle_deg=46.0)
 
         for v_pt in verts:
-            ps.draw_point(ax_d, complex(ps.cayley(v_pt)), size=2.4, zorder=8)
-        ps.draw_point(ax_d, complex(1.0, 0.0), color=ps.AUX_GRAY, facecolor=ps.BG_WHITE, size=3.0, lw=0.80, zorder=9)
-        ps.label_text(ax_d, -0.13, -0.14, r"$0$", color=ps.BOUNDARY_INK, fontsize=8.8)
-        ps.label_text(ax_d, 1.06, -0.02, r"$1$", color=ps.AUX_GRAY, fontsize=8.8, ha="left")
+            ps.draw_point(ax_d, complex(ps.cayley(v_pt)), size=2.2, zorder=8)
+        ps.draw_point(ax_d, complex(1.0, 0.0), color=ps.AUX_GRAY, facecolor=ps.BG_WHITE, size=2.9, lw=0.80, zorder=9)
+        ps.label_text(ax_d, -0.13, -0.14, r"$0$", color=ps.BOUNDARY_INK, fontsize=8.5)
+        ps.label_text(ax_d, 1.06, -0.02, r"$1$", color=ps.AUX_GRAY, fontsize=8.5, ha="left")
 
     pdf_out = out_dir / "fig_ch4_pa_gallery_n.pdf"
     png_out = (preview_dir / "F7_preview.png") if preview_dir else None
@@ -242,12 +243,12 @@ def make_f7_pa_gallery_n(out_dir: Path, preview_dir: Path | None) -> None:
 # ---------------------------------------------------------------------------
 def make_f8_pa_anatomy(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 4.65))
-    ax_a = fig.add_axes([0.025, 0.545, 0.950, 0.420])
-    ax_b = fig.add_axes([0.140, 0.045, 0.720, 0.455])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.05))
+    ax_a = fig.add_axes([0.015, 0.11, 0.575, 0.80])
+    ax_b = fig.add_axes([0.620, 0.11, 0.365, 0.80])
 
-    fig.text(0.020, 0.962, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.020, 0.485, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.015, 0.925, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.620, 0.925, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     n_val, a_val = 5, 1.2
     k_val = 2
@@ -433,10 +434,10 @@ def make_f8_pa_anatomy(out_dir: Path, preview_dir: Path | None) -> None:
 # ---------------------------------------------------------------------------
 def make_f9_pa_evolution_a(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 7.35))
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.40))
 
-    fig.text(0.020, 0.968, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.610, 0.968, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.008, 0.905, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.008, 0.445, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     xlim_h = (-0.50, 5.45)
     ylim_h = (0.0, 3.50)
@@ -449,17 +450,18 @@ def make_f9_pa_evolution_a(out_dir: Path, preview_dir: Path | None) -> None:
         (2.5, r"$a = 2.5$ (wide arch)"),
     ]
     n_val = 5
-    for row, (a_val, title_str) in enumerate(cases):
-        y0_ax = 0.680 - row * 0.318
+    for col, (a_val, title_str) in enumerate(cases):
+        x0_ax = 0.038 + col * 0.326
+        w_ax = 0.304
 
-        ax_h = fig.add_axes([0.025, y0_ax, 0.560, 0.258])
-        ax_d = fig.add_axes([0.615, y0_ax - 0.014, 0.370, 0.285])
+        ax_h = fig.add_axes([x0_ax, 0.525, w_ax, 0.388])
+        ax_d = fig.add_axes([x0_ax, 0.028, w_ax, 0.438])
         ps.setup_geometric_axes(ax_h, xlim_h, ylim_h)
         ps.setup_geometric_axes(ax_d, xlim_d, ylim_d)
 
         ax_h.text(
             0.5,
-            1.04,
+            1.05,
             title_str,
             transform=ax_h.transAxes,
             ha="center",
@@ -491,16 +493,16 @@ def make_f9_pa_evolution_a(out_dir: Path, preview_dir: Path | None) -> None:
                 zorder=3,
             )
 
-        draw_pa_colored_edges_uhp(ax_h, verts, lw_arc=1.20, lw_vert=0.90, zorder=5)
+        draw_pa_colored_edges_uhp(ax_h, verts, lw_arc=1.10, lw_vert=0.85, zorder=5)
         for v_pt in verts:
-            ps.draw_point(ax_h, v_pt, size=2.6, zorder=8)
+            ps.draw_point(ax_h, v_pt, size=2.3, zorder=8)
 
         ticks_h = [(0.0, r"$0$")] if a_val < 0.5 else [(0.0, r"$0$"), (2.0 * a_val, rf"${2.0 * a_val:g}$")]
         ps.draw_uhp_boundary(
             ax_h,
             xlim_h,
             ticks=ticks_h,
-            show_label=(row == 2),
+            show_label=(col == 2),
             label_pos=(5.40, 0.12),
         )
         if a_val < 0.5:
@@ -512,13 +514,13 @@ def make_f9_pa_evolution_a(out_dir: Path, preview_dir: Path | None) -> None:
         v_deg = math.degrees(math.pi - 2.0 * delta)
         area_pi = 2.0 * delta / math.pi
         info_x = 3.10 if a_val < 1.5 else 2.50
-        info_y = 2.75 if a_val < 1.5 else 0.48
+        info_y = 2.86 if a_val < 1.5 else 0.48
         ps.label_text(
             ax_h,
             info_x,
             info_y,
             rf"$v \approx {v_deg:.1f}^\circ$" + "\n" + rf"$\mathrm{{Area}} \approx {area_pi:.4f}\pi$",
-            fontsize=ps.FONT_SMALL,
+            fontsize=8.8,
             color=ps.CHARCOAL,
         )
 
@@ -527,13 +529,13 @@ def make_f9_pa_evolution_a(out_dir: Path, preview_dir: Path | None) -> None:
         draw_horocycle_disk(ax_d, 2.0)
         poly_d = pa_boundary_disk(verts, pts_per_edge=54)
         ps.fill_complex_region(ax_d, poly_d, facecolor=ps.FILL_BLUE, zorder=2)
-        draw_pa_colored_edges_disk(ax_d, verts, lw_arc=1.20, lw_vert=0.90, zorder=5)
-        ps.draw_disk_boundary(ax_d, show_label=(row == 2), label_angle_deg=46.0)
+        draw_pa_colored_edges_disk(ax_d, verts, lw_arc=1.15, lw_vert=0.85, zorder=5)
+        ps.draw_disk_boundary(ax_d, show_label=(col == 2), label_angle_deg=46.0)
         for v_pt in verts:
-            ps.draw_point(ax_d, complex(ps.cayley(v_pt)), size=2.5, zorder=8)
-        ps.draw_point(ax_d, complex(1.0, 0.0), color=ps.AUX_GRAY, facecolor=ps.BG_WHITE, size=3.1, lw=0.80, zorder=9)
-        ps.label_text(ax_d, -0.14, -0.14, r"$0$", fontsize=8.8)
-        ps.label_text(ax_d, 1.06, -0.02, r"$1$", color=ps.AUX_GRAY, fontsize=8.8, ha="left")
+            ps.draw_point(ax_d, complex(ps.cayley(v_pt)), size=2.3, zorder=8)
+        ps.draw_point(ax_d, complex(1.0, 0.0), color=ps.AUX_GRAY, facecolor=ps.BG_WHITE, size=3.0, lw=0.80, zorder=9)
+        ps.label_text(ax_d, -0.14, -0.14, r"$0$", fontsize=8.6)
+        ps.label_text(ax_d, 1.06, -0.02, r"$1$", color=ps.AUX_GRAY, fontsize=8.6, ha="left")
 
     pdf_out = out_dir / "fig_ch4_pa_evolution_a.pdf"
     png_out = (preview_dir / "F9_preview.png") if preview_dir else None
@@ -546,12 +548,12 @@ def make_f9_pa_evolution_a(out_dir: Path, preview_dir: Path | None) -> None:
 # ---------------------------------------------------------------------------
 def make_f10_horizontal_strip(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 4.65))
-    ax_h = fig.add_axes([0.020, 0.640, 0.960, 0.315])
-    ax_d = fig.add_axes([0.120, 0.025, 0.760, 0.560])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.00))
+    ax_h = fig.add_axes([0.020, 0.13, 0.540, 0.77])
+    ax_d = fig.add_axes([0.585, 0.06, 0.400, 0.85])
 
-    fig.text(0.020, 0.962, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.020, 0.565, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.92, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.585, 0.92, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     n_val, a_val = 5, 1.0
     k_val = 2
@@ -638,9 +640,9 @@ def make_f10_horizontal_strip(out_dir: Path, preview_dir: Path | None) -> None:
     # Parabolic flow arrows toward zeta = 1 along upper and lower branches
     ax_d.add_artist(
         FancyArrowPatch(
-            (0.18, -0.78),
-            (0.76, -0.56),
-            connectionstyle="arc3,rad=0.24",
+            (0.16, -0.74),
+            (0.73, -0.52),
+            connectionstyle="arc3,rad=0.22",
             arrowstyle="->,head_length=3.8,head_width=2.3",
             lw=0.85,
             color=ps.AMBER,
@@ -649,9 +651,9 @@ def make_f10_horizontal_strip(out_dir: Path, preview_dir: Path | None) -> None:
     )
     ax_d.add_artist(
         FancyArrowPatch(
-            (0.18, 0.78),
-            (0.76, 0.56),
-            connectionstyle="arc3,rad=-0.24",
+            (0.16, 0.74),
+            (0.73, 0.52),
+            connectionstyle="arc3,rad=-0.22",
             arrowstyle="->,head_length=3.8,head_width=2.3",
             lw=0.85,
             color=ps.AMBER,
@@ -664,8 +666,8 @@ def make_f10_horizontal_strip(out_dir: Path, preview_dir: Path | None) -> None:
     ps.draw_point(ax_d, complex(1.0, 0.0), color=ps.RED, facecolor=ps.BG_WHITE, size=3.4, lw=0.90, zorder=9)
     ps.label_text(ax_d, -0.22, -0.22, r"$\Phi(P_a)$", color=ps.BOUNDARY_INK, fontsize=9.2)
     ps.label_text(ax_d, 1.06, 0.0, r"$\zeta\!=\!1$", color=ps.RED, fontsize=9.2, ha="left")
-    ps.label_text(ax_d, 0.42, -0.88, r"$S_a^m \to$", color=ps.AMBER, fontsize=9.0)
-    ps.label_text(ax_d, 0.42, 0.88, r"$S_a^{-m} \to$", color=ps.AMBER, fontsize=9.0)
+    ps.label_text(ax_d, 0.22, -0.84, r"$S_a^m \to$", color=ps.AMBER, fontsize=8.8)
+    ps.label_text(ax_d, 0.22, 0.84, r"$S_a^{-m} \to$", color=ps.AMBER, fontsize=8.8)
 
     pdf_out = out_dir / "fig_ch4_horizontal_strip.pdf"
     png_out = (preview_dir / "F10_preview.png") if preview_dir else None
@@ -678,14 +680,14 @@ def make_f10_horizontal_strip(out_dir: Path, preview_dir: Path | None) -> None:
 # ---------------------------------------------------------------------------
 def make_f11_cross_layer_gluing(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 7.05))
-    ax_a = fig.add_axes([0.035, 0.440, 0.930, 0.515])
-    ax_b = fig.add_axes([0.025, 0.035, 0.455, 0.335])
-    ax_c = fig.add_axes([0.520, 0.035, 0.455, 0.335])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.45))
+    ax_a = fig.add_axes([0.018, 0.11, 0.572, 0.79])
+    ax_b = fig.add_axes([0.654, 0.535, 0.330, 0.370])
+    ax_c = fig.add_axes([0.654, 0.070, 0.330, 0.370])
 
-    fig.text(0.020, 0.962, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.020, 0.390, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.515, 0.390, "(c)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.022, 0.915, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.610, 0.915, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.610, 0.450, "(c)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     n_val, a_val = 5, 1.0
     k_val = 2
@@ -878,13 +880,13 @@ def make_f11_cross_layer_gluing(out_dir: Path, preview_dir: Path | None) -> None
 # ---------------------------------------------------------------------------
 def make_f12_global_panorama(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 7.45))
-    ax_h = fig.add_axes([0.020, 0.595, 0.960, 0.375])
-    ax_d = fig.add_axes([0.115, 0.062, 0.770, 0.472])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.20))
+    ax_h = fig.add_axes([0.020, 0.175, 0.515, 0.74])
+    ax_d = fig.add_axes([0.565, 0.125, 0.420, 0.79])
     ax_d.patch.set_alpha(0.0)
 
-    fig.text(0.020, 0.968, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.020, 0.530, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.92, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.565, 0.92, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     leg_handles = [
         Patch(facecolor=ps.LAYER_FILLS[0], edgecolor=ps.CHARCOAL, lw=0.6, label=r"$l \equiv 0\ (\mathrm{mod}\ 4)$"),
@@ -1007,12 +1009,12 @@ def make_f12_global_panorama(out_dir: Path, preview_dir: Path | None) -> None:
 # ---------------------------------------------------------------------------
 def make_f13_boroczky_comparison(out_dir: Path, preview_dir: Path | None) -> None:
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 6.85))
-    ax_a = fig.add_axes([0.140, 0.530, 0.720, 0.440])
-    ax_b = fig.add_axes([0.140, 0.040, 0.720, 0.440])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 2.75))
+    ax_a = fig.add_axes([0.025, 0.12, 0.450, 0.79])
+    ax_b = fig.add_axes([0.525, 0.12, 0.450, 0.79])
 
-    fig.text(0.020, 0.962, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.020, 0.468, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.025, 0.92, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.525, 0.92, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     n_val, a_val = 5, 1.2
     verts = pa_vertices_uhp(n_val, a_val)  # A1..A5

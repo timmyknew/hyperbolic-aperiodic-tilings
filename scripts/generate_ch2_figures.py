@@ -250,10 +250,10 @@ def make_f1_geodesics_parallelism(out_dir: Path, preview_dir: Path | None) -> No
 def make_f2_cayley_grid(out_dir: Path, preview_dir: Path | None) -> None:
     """F2: Conformal transfer of horocycle/geodesic grids and COMPLETE concentric hyperbolic circles."""
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 4.55))
-    ax_h = fig.add_axes([0.150, 0.592, 0.700, 0.376])
-    ax_d = fig.add_axes([0.030, 0.128, 0.560, 0.370])
-    ax_zoom = fig.add_axes([0.650, 0.152, 0.310, 0.308])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 3.25))
+    ax_h = fig.add_axes([0.020, 0.165, 0.395, 0.745])
+    ax_d = fig.add_axes([0.465, 0.125, 0.355, 0.790])
+    ax_zoom = fig.add_axes([0.835, 0.245, 0.152, 0.545])
 
     # Viewport sized so BOTH R_h = 1 and R_h = 2 around i are 100% complete closed circles!
     xlim_h = (-3.95, 3.95)
@@ -262,8 +262,8 @@ def make_f2_cayley_grid(out_dir: Path, preview_dir: Path | None) -> None:
     ps.setup_geometric_axes(ax_d, (-1.14, 1.15), (-1.14, 1.14))
 
     # Aligned panel headers
-    fig.text(0.020, 0.960, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.020, 0.495, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.925, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.465, 0.925, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     leg_handles = [
         Line2D([0], [0], color=ps.BLUE, lw=0.95, dashes=ps.DASH_AUX, label=r"Horocycle $\mathrm{Im}\,z = 1$"),
@@ -274,11 +274,11 @@ def make_f2_cayley_grid(out_dir: Path, preview_dir: Path | None) -> None:
     leg = fig.legend(
         handles=leg_handles,
         loc="lower center",
-        bbox_to_anchor=(0.5, 0.005),
-        ncol=2,
-        fontsize=ps.FONT_SMALL,
-        handlelength=2.0,
-        columnspacing=1.8,
+        bbox_to_anchor=(0.5, 0.006),
+        ncol=4,
+        fontsize=8.6,
+        handlelength=1.7,
+        columnspacing=0.95,
     )
     ps.style_legend(leg)
 
@@ -450,17 +450,17 @@ def make_f2_cayley_grid(out_dir: Path, preview_dir: Path | None) -> None:
     )
     fig.add_artist(conn)
 
-    # Mapping arrow Phi between top (a) and bottom (b)
+    # Mapping arrow Phi between (a) and (b)
     arrow = FancyArrowPatch(
-        (0.500, 0.548),
-        (0.500, 0.510),
+        (0.425, 0.505),
+        (0.475, 0.505),
         transform=fig.transFigure,
-        arrowstyle="->,head_length=4.4,head_width=2.7",
+        arrowstyle="->,head_length=4.2,head_width=2.6",
         lw=0.85,
         color=ps.CHARCOAL,
     )
     fig.add_artist(arrow)
-    fig.text(0.525, 0.529, r"$\Phi$", ha="left", va="center", fontsize=ps.FONT_LABEL, color=ps.CHARCOAL)
+    fig.text(0.450, 0.550, r"$\Phi$", ha="center", va="bottom", fontsize=ps.FONT_LABEL, color=ps.CHARCOAL)
 
     pdf_out = out_dir / "fig_ch2_cayley_grid.pdf"
     png_out = (preview_dir / "F2_preview.png") if preview_dir else None

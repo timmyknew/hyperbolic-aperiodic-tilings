@@ -1004,8 +1004,10 @@ def verify_v6_final_text_claims() -> float:
 
     g4, lim4 = asymptotics(4, 13)
     g5, lim5 = asymptotics(5, 16)
-    assert 19.0 < g4 < 21.0 and 18.0 < lim4 < 19.5
-    assert 38.0 < g5 < 42.0 and 37.0 < lim5 < 40.0
+    assert abs(g4 - (10.0 + math.sqrt(99.0))) < 1e-12
+    assert abs(lim4 - (9.0 + math.sqrt(99.0))) < 1e-12
+    assert abs(g5 - (20.0 + math.sqrt(399.0))) < 1e-12
+    assert abs(lim5 - (19.0 + math.sqrt(399.0))) < 1e-12
 
     # (d) n = 5 linkage benchmarks
     theta = 0.383

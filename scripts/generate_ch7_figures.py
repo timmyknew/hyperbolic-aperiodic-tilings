@@ -94,19 +94,19 @@ def make_f23_pipeline_diagnostics(out_dir: Path, preview_dir: Path | None) -> No
     thm5_uhp_err = info["thm5_uhp_max_err"]
 
     fig_w = ps.TEXTWIDTH_IN
-    fig_h = 4.70
+    fig_h = 4.35
     fig = plt.figure(figsize=(fig_w, fig_h))
 
     # =========================================================================
     # Panel (a): Dual-Route Generation & Dual-Model Rendering Pipeline
     # =========================================================================
-    ax_a = fig.add_axes([0.0, 0.520, 1.0, 0.480])
-    panel_a_h = fig_h * 0.480  # ~2.256 in
+    ax_a = fig.add_axes([0.0, 0.505, 1.0, 0.495])
+    panel_a_h = fig_h * 0.495  # ~2.153 in
     ps.setup_geometric_axes(ax_a, (0.0, fig_w), (0.0, panel_a_h))
 
     ax_a.text(
         0.04,
-        panel_a_h - 0.11,
+        panel_a_h - 0.10,
         "(a)",
         fontsize=ps.FONT_PANEL,
         fontweight="bold",
@@ -116,9 +116,9 @@ def make_f23_pipeline_diagnostics(out_dir: Path, preview_dir: Path | None) -> No
     )
     ax_a.text(
         0.34,
-        panel_a_h - 0.11,
+        panel_a_h - 0.10,
         "Tile Generation, Geodesic Formulas, and Numerical Verification",
-        fontsize=10.0,
+        fontsize=9.8,
         fontweight="bold",
         color=ps.BOUNDARY_INK,
         ha="left",
@@ -126,65 +126,65 @@ def make_f23_pipeline_diagnostics(out_dir: Path, preview_dir: Path | None) -> No
     )
 
     # --- Upper lane: Route II (Theorem 5, H-native) ---
-    y_top_lane, h_lane = 1.13, 0.87
+    y_top_lane, h_lane = 1.09, 0.84
     _draw_card(ax_a, 0.04, y_top_lane, 3.26, h_lane, facecolor=ps.FILL_LIGHT_GRAY, edgecolor=ps.RED, lw=0.90, zorder=1)
     ax_a.text(
         0.13,
-        y_top_lane + h_lane - 0.115,
+        y_top_lane + h_lane - 0.11,
         r"Route II: Theorem 5 ($\mathbb{H}$-native, closed-form)",
-        fontsize=8.9,
+        fontsize=8.8,
         fontweight="bold",
         color=ps.RED,
         ha="left",
         va="center",
     )
 
-    cy_top, ch_card = y_top_lane + 0.065, 0.61
+    cy_top, ch_card = y_top_lane + 0.06, 0.59
     _draw_card(ax_a, 0.11, cy_top, 1.38, ch_card, facecolor=ps.FILL_APRICOT, edgecolor=ps.RED, lw=0.80, zorder=3)
-    ax_a.text(0.80, cy_top + 0.445, r"Explicit $P_a$ ($n \geq 5$)", fontsize=8.8, fontweight="bold", color=ps.BOUNDARY_INK, ha="center", va="center")
-    ax_a.text(0.80, cy_top + 0.185, "$A_1,\\dots,A_n \\in \\mathbb{H}$\nexact $u,v,w,\\ell_1,\\ell_2$", fontsize=8.1, color=ps.CHARCOAL, ha="center", va="center")
+    ax_a.text(0.80, cy_top + 0.43, r"Explicit $P_a$ ($n \geq 5$)", fontsize=8.7, fontweight="bold", color=ps.BOUNDARY_INK, ha="center", va="center")
+    ax_a.text(0.80, cy_top + 0.18, "$A_1,\\dots,A_n \\in \\mathbb{H}$\nexact $u,v,w,\\ell_1,\\ell_2$", fontsize=8.0, color=ps.CHARCOAL, ha="center", va="center")
 
     _draw_card(ax_a, 1.67, cy_top, 1.56, ch_card, facecolor=ps.BG_WHITE, edgecolor=ps.CHARCOAL, lw=0.75, zorder=3)
-    ax_a.text(2.45, cy_top + 0.445, r"$O(1)$ Tile Indexing", fontsize=8.8, fontweight="bold", color=ps.BOUNDARY_INK, ha="center", va="center")
-    ax_a.text(2.45, cy_top + 0.185, "$g_{l,m}(P_a)=k^l(P_a+mka)$\n$|\\Phi'(z)|$ culling; zero drift", fontsize=8.0, color=ps.CHARCOAL, ha="center", va="center")
-    _draw_arrow(ax_a, (1.49, cy_top + 0.305), (1.67, cy_top + 0.305), color=ps.RED)
+    ax_a.text(2.45, cy_top + 0.43, r"$O(1)$ Tile Indexing", fontsize=8.7, fontweight="bold", color=ps.BOUNDARY_INK, ha="center", va="center")
+    ax_a.text(2.45, cy_top + 0.18, "$g_{l,m}(P_a)=k^l(P_a+mka)$\n$|\\Phi'(z)|$ culling; zero drift", fontsize=7.9, color=ps.CHARCOAL, ha="center", va="center")
+    _draw_arrow(ax_a, (1.49, cy_top + 0.295), (1.67, cy_top + 0.295), color=ps.RED)
 
     # --- Lower lane: Route I (Theorem 4, D-native) ---
-    y_bot_lane = 0.11
+    y_bot_lane = 0.10
     _draw_card(ax_a, 0.04, y_bot_lane, 3.26, h_lane, facecolor=ps.FILL_LIGHT_GRAY, edgecolor=ps.BLUE, lw=0.90, zorder=1)
     ax_a.text(
         0.13,
-        y_bot_lane + h_lane - 0.115,
+        y_bot_lane + h_lane - 0.11,
         r"Route I: Theorem 4 ($\mathbb{D}$-native, sequential)",
-        fontsize=8.9,
+        fontsize=8.8,
         fontweight="bold",
         color=ps.BLUE,
         ha="left",
         va="center",
     )
 
-    cy_bot = y_bot_lane + 0.065
+    cy_bot = y_bot_lane + 0.06
     _draw_card(ax_a, 0.11, cy_bot, 1.38, ch_card, facecolor=ps.FILL_BLUE, edgecolor=ps.BLUE, lw=0.80, zorder=3)
-    ax_a.text(0.80, cy_bot + 0.445, r"Tile Init ($n \geq 3$)", fontsize=8.8, fontweight="bold", color=ps.BOUNDARY_INK, ha="center", va="center")
-    ax_a.text(0.80, cy_bot + 0.185, "$n=3,4$: closed form\n$n\\geq 5$: bisection $\\varphi_*$", fontsize=8.1, color=ps.CHARCOAL, ha="center", va="center")
+    ax_a.text(0.80, cy_bot + 0.43, r"Tile Init ($n \geq 3$)", fontsize=8.7, fontweight="bold", color=ps.BOUNDARY_INK, ha="center", va="center")
+    ax_a.text(0.80, cy_bot + 0.18, "$n=3,4$: closed form\n$n\\geq 5$: bisection $\\varphi_*$", fontsize=8.0, color=ps.CHARCOAL, ha="center", va="center")
 
     _draw_card(ax_a, 1.67, cy_bot, 1.56, ch_card, facecolor=ps.BG_WHITE, edgecolor=ps.CHARCOAL, lw=0.75, zorder=3)
-    ax_a.text(2.45, cy_bot + 0.445, r"Grow $\partial\Omega_r$ & Re-center", fontsize=8.8, fontweight="bold", color=ps.BOUNDARY_INK, ha="center", va="center")
-    ax_a.text(2.45, cy_bot + 0.185, "Far-side fan anchor;\nM\u00f6bius chart $\\mu_p$", fontsize=8.0, color=ps.CHARCOAL, ha="center", va="center")
-    _draw_arrow(ax_a, (1.49, cy_bot + 0.305), (1.67, cy_bot + 0.305), color=ps.BLUE)
+    ax_a.text(2.45, cy_bot + 0.43, r"Grow $\partial\Omega_r$ & Re-center", fontsize=8.7, fontweight="bold", color=ps.BOUNDARY_INK, ha="center", va="center")
+    ax_a.text(2.45, cy_bot + 0.18, "Far-side fan anchor;\nM\u00f6bius chart $\\mu_p$", fontsize=7.9, color=ps.CHARCOAL, ha="center", va="center")
+    _draw_arrow(ax_a, (1.49, cy_bot + 0.295), (1.67, cy_bot + 0.295), color=ps.BLUE)
 
     # --- Middle column: Shared Dual-Model Renderer ---
     rx, rw = 3.50, 1.24
-    ry, rh_box = 0.11, 1.89
+    ry, rh_box = 0.10, 1.83
     _draw_card(ax_a, rx, ry, rw, rh_box, facecolor=ps.BG_WHITE, edgecolor=ps.BOUNDARY_INK, lw=0.95, zorder=3)
-    ax_a.text(rx + rw / 2, ry + rh_box - 0.20, "Dual-Model\nArc Renderer", fontsize=9.0, fontweight="bold", color=ps.BOUNDARY_INK, ha="center", va="center")
-    ax_a.plot([rx + 0.10, rx + rw - 0.10], [ry + rh_box - 0.43, ry + rh_box - 0.43], color=ps.MUTED_GRAY, lw=0.6, zorder=4)
+    ax_a.text(rx + rw / 2, ry + rh_box - 0.19, "Dual-Model\nArc Renderer", fontsize=8.9, fontweight="bold", color=ps.BOUNDARY_INK, ha="center", va="center")
+    ax_a.plot([rx + 0.10, rx + rw - 0.10], [ry + rh_box - 0.41, ry + rh_box - 0.41], color=ps.MUTED_GRAY, lw=0.6, zorder=4)
     ax_a.text(
         rx + rw / 2,
-        ry + 0.72,
+        ry + 0.70,
         "$\\mathbb{H}$: circles $(x_0,\\rho)$\n& vertical rays\n\n"
-        "$\\mathbb{D}$: circles $(\\zeta_c, R_c)$\n& diameters via $\\Phi$\n\n"
-        "Adaptive stroke\n& viewport guard",
+        "$\\mathbb{D}$: circles $(\\zeta_c, R_c)$\n& diameters ($\\Phi$)\n\n"
+        "Adaptive stroke,\nviewport guard",
         fontsize=8.0,
         color=ps.CHARCOAL,
         ha="center",
@@ -192,37 +192,37 @@ def make_f23_pipeline_diagnostics(out_dir: Path, preview_dir: Path | None) -> No
     )
 
     # Merge arrows from both lanes into renderer
-    _draw_arrow(ax_a, (3.23, cy_top + 0.305), (rx, cy_top + 0.305), color=ps.RED)
-    _draw_arrow(ax_a, (3.23, cy_bot + 0.305), (rx, cy_bot + 0.305), color=ps.BLUE)
+    _draw_arrow(ax_a, (3.23, cy_top + 0.295), (rx, cy_top + 0.295), color=ps.RED)
+    _draw_arrow(ax_a, (3.23, cy_bot + 0.295), (rx, cy_bot + 0.295), color=ps.BLUE)
 
     # --- Right column: Verification Gate (top) -> Deliverables (bottom) ---
     vx, vw = 4.94, 1.02
-    _draw_card(ax_a, vx, 1.08, vw, 0.92, facecolor=ps.FILL_GREEN, edgecolor=ps.GREEN, lw=0.90, zorder=3)
-    ax_a.text(vx + vw / 2, 1.82, "Verify Gate", fontsize=8.9, fontweight="bold", color=ps.GREEN, ha="center", va="center")
+    _draw_card(ax_a, vx, 1.04, vw, 0.89, facecolor=ps.FILL_GREEN, edgecolor=ps.GREEN, lw=0.90, zorder=3)
+    ax_a.text(vx + vw / 2, 1.76, "Verify Gate", fontsize=8.8, fontweight="bold", color=ps.GREEN, ha="center", va="center")
     ax_a.text(
         vx + vw / 2,
-        1.40,
+        1.35,
         "Lengths, $2\\pi$,\nLP, quadrature,\n$55$-digit check",
-        fontsize=7.9,
+        fontsize=7.8,
         color=ps.CHARCOAL,
         ha="center",
         va="center",
     )
 
-    _draw_card(ax_a, vx, 0.11, vw, 0.80, facecolor=ps.FILL_PURPLE, edgecolor=ps.CHARCOAL, lw=0.85, zorder=3)
-    ax_a.text(vx + vw / 2, 0.73, "Deliverables", fontsize=8.9, fontweight="bold", color=ps.BOUNDARY_INK, ha="center", va="center")
+    _draw_card(ax_a, vx, 0.10, vw, 0.78, facecolor=ps.FILL_PURPLE, edgecolor=ps.CHARCOAL, lw=0.85, zorder=3)
+    ax_a.text(vx + vw / 2, 0.70, "Deliverables", fontsize=8.8, fontweight="bold", color=ps.BOUNDARY_INK, ha="center", va="center")
     ax_a.text(
         vx + vw / 2,
-        0.36,
+        0.34,
         "23 vector PDFs\n(F1\u2013F23) &\nHTML5 Canvas",
-        fontsize=7.9,
+        fontsize=7.8,
         color=ps.CHARCOAL,
         ha="center",
         va="center",
     )
 
-    _draw_arrow(ax_a, (rx + rw, 1.54), (vx, 1.54), color=ps.GREEN)
-    _draw_arrow(ax_a, (vx + vw / 2, 1.08), (vx + vw / 2, 0.91), color=ps.CHARCOAL)
+    _draw_arrow(ax_a, (rx + rw, 1.48), (vx, 1.48), color=ps.GREEN)
+    _draw_arrow(ax_a, (vx + vw / 2, 1.04), (vx + vw / 2, 0.88), color=ps.CHARCOAL)
 
     # Subtle separator line between Panel (a) and bottom diagnostic panels
     ax_a.plot([0.04, fig_w - 0.04], [0.015, 0.015], color=ps.MUTED_GRAY, lw=0.5, dashes=ps.DASH_AUX)
@@ -230,8 +230,8 @@ def make_f23_pipeline_diagnostics(out_dir: Path, preview_dir: Path | None) -> No
     # =========================================================================
     # Panel (b): Metric Amplification & Closing Error vs. Hyperbolic Radius R_h
     # =========================================================================
-    ax_b = fig.add_axes([0.115, 0.100, 0.365, 0.358])
-    fig.text(0.015, 0.484, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    ax_b = fig.add_axes([0.112, 0.105, 0.372, 0.345])
+    fig.text(0.015, 0.472, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
     ax_b.set_title(r"Boundary Amplification", fontsize=9.0, fontweight="bold", color=ps.BOUNDARY_INK, pad=4)
 
     rh_grid = np.linspace(0.2, 15.8, 200)
@@ -281,19 +281,19 @@ def make_f23_pipeline_diagnostics(out_dir: Path, preview_dir: Path | None) -> No
     leg_b = ax_b.legend(
         loc="upper left",
         ncol=1,
-        fontsize=7.3,
-        handlelength=1.5,
-        labelspacing=0.24,
-        borderpad=0.32,
-        handletextpad=0.45,
+        fontsize=7.8,
+        handlelength=1.45,
+        labelspacing=0.22,
+        borderpad=0.30,
+        handletextpad=0.40,
     )
     ps.style_legend(leg_b)
 
     # =========================================================================
     # Panel (c): Far-Side Anchoring Stability Along partial Omega_2 (84 vertices)
     # =========================================================================
-    ax_c = fig.add_axes([0.605, 0.100, 0.375, 0.358])
-    fig.text(0.505, 0.484, "(c)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    ax_c = fig.add_axes([0.602, 0.105, 0.380, 0.345])
+    fig.text(0.505, 0.472, "(c)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
     ax_c.set_title(r"Round 3 ($\partial\Omega_2$, $n\!=\!4$)", fontsize=9.0, fontweight="bold", color=ps.BOUNDARY_INK, pad=4)
 
     xs_ib = np.arange(len(anch_trace))
@@ -336,11 +336,11 @@ def make_f23_pipeline_diagnostics(out_dir: Path, preview_dir: Path | None) -> No
 
     leg_c = ax_c.legend(
         loc="upper left",
-        fontsize=7.4,
-        handlelength=1.5,
-        labelspacing=0.26,
-        borderpad=0.34,
-        handletextpad=0.45,
+        fontsize=8.0,
+        handlelength=1.45,
+        labelspacing=0.24,
+        borderpad=0.32,
+        handletextpad=0.42,
     )
     ps.style_legend(leg_c)
 

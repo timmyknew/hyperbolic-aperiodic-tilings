@@ -68,15 +68,15 @@ def _disk_polygon_pts(verts: list[complex], pts_per_edge: int = 48) -> np.ndarra
 def make_f4_compact_quotient(out_dir: Path, preview_dir: Path | None) -> None:
     """F4: Periodic cocompact tessellation in D and finite-M quotient surface S."""
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 4.65))
-    ax_d = fig.add_axes([0.160, 0.505, 0.680, 0.460])
-    ax_s = fig.add_axes([0.060, 0.025, 0.880, 0.385])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 2.85))
+    ax_d = fig.add_axes([0.012, 0.11, 0.440, 0.80])
+    ax_s = fig.add_axes([0.520, 0.11, 0.470, 0.80])
 
     ps.setup_geometric_axes(ax_d, (-1.12, 1.12), (-1.12, 1.12))
     ps.setup_geometric_axes(ax_s, (-1.68, 1.68), (-1.05, 1.05))
 
-    fig.text(0.020, 0.962, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.020, 0.415, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.012, 0.925, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.520, 0.925, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     # 1. Canonical regular octagon D_8 in D (interior angles pi/4, r8 = 2^{-1/4})
     r8 = 2.0 ** (-0.25)
@@ -190,18 +190,18 @@ def make_f4_compact_quotient(out_dir: Path, preview_dir: Path | None) -> None:
         clip_on=False,
     )
 
-    # Mapping arrow between top (a) and bottom (b) panels
+    # Mapping arrow between left (a) and right (b) panels
     fig.add_artist(
         FancyArrowPatch(
-            (0.500, 0.462),
-            (0.500, 0.420),
+            (0.452, 0.50),
+            (0.520, 0.50),
             transform=fig.transFigure,
-            arrowstyle="->,head_length=4.5,head_width=2.8",
+            arrowstyle="->,head_length=4.4,head_width=2.7",
             lw=0.85,
             color=ps.CHARCOAL,
         )
     )
-    fig.text(0.528, 0.441, r"$\Gamma\backslash\cdot$", ha="left", va="center", fontsize=ps.FONT_SMALL, color=ps.CHARCOAL)
+    fig.text(0.486, 0.542, r"$\Gamma\backslash\cdot$", ha="center", va="bottom", fontsize=ps.FONT_SMALL, color=ps.CHARCOAL)
 
     # 2. Panel (b): Closed orientable genus-2 surface S = Gamma \ H^2 with finite M = 8 tiles
     th = np.linspace(0.0, 2.0 * math.pi, 600)
@@ -334,7 +334,7 @@ def _draw_card(
 def make_f5_paper_roadmap(out_dir: Path, preview_dir: Path | None) -> None:
     """F5: Full-width planar logical roadmap of the two constructions and three criteria in MM98."""
     ps.apply_style()
-    fig_h = 4.30
+    fig_h = 3.15
     fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, fig_h))
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0])
     ps.setup_geometric_axes(ax, (0.0, ps.TEXTWIDTH_IN), (0.0, fig_h))
@@ -342,46 +342,46 @@ def make_f5_paper_roadmap(out_dir: Path, preview_dir: Path | None) -> None:
     # ---------------- Top Tier: Part I (Tessellating H^2, Section 3.2) ----------------
     ax.text(
         0.05,
-        4.13,
+        3.03,
         r"Part I: How a Convex $n$-gon Tessellates All of $\mathbb{H}^2$ (Section 3.2)",
-        fontsize=10.4,
+        fontsize=10.1,
         fontweight="bold",
         color=ps.BOUNDARY_INK,
         ha="left",
         va="center",
     )
 
-    # Route I container (left): x in [0.04, 3.37], y in [2.30, 3.96]
-    _draw_card(ax, 0.04, 2.30, 3.33, 1.66, facecolor=ps.FILL_LIGHT_GRAY, edgecolor=ps.BLUE, lw=0.95, zorder=1)
+    # Route I container (left): x in [0.04, 3.37], y in [1.71, 2.92]
+    _draw_card(ax, 0.04, 1.71, 3.33, 1.21, facecolor=ps.FILL_LIGHT_GRAY, edgecolor=ps.BLUE, lw=0.95, zorder=1)
     ax.text(
         0.14,
-        3.77,
+        2.79,
         r"Route I: Layer-by-Layer Growth ($n \geq 3$)",
-        fontsize=9.8,
+        fontsize=9.5,
         fontweight="bold",
         color=ps.BLUE,
         ha="left",
         va="center",
     )
 
-    c_y, c_h = 2.66, 0.92
+    c_y, c_h = 1.98, 0.68
     _draw_card(ax, 0.12, c_y, 0.95, c_h, facecolor=ps.BG_WHITE, edgecolor=ps.CHARCOAL, lw=0.75, zorder=3)
-    ax.text(0.595, c_y + 0.69, "Prop. 2", fontsize=9.6, fontweight="bold", color=ps.BOUNDARY_INK, ha="center", va="center")
-    ax.text(0.595, c_y + 0.30, "Equilateral,\nlocal $2\\pi$ sum", fontsize=8.8, color=ps.CHARCOAL, ha="center", va="center")
+    ax.text(0.595, c_y + 0.52, "Prop. 2", fontsize=9.3, fontweight="bold", color=ps.BOUNDARY_INK, ha="center", va="center")
+    ax.text(0.595, c_y + 0.22, "Equilateral,\nlocal $2\\pi$ sum", fontsize=8.5, color=ps.CHARCOAL, ha="center", va="center")
 
     _draw_card(ax, 1.19, c_y, 0.98, c_h, facecolor=ps.BG_WHITE, edgecolor=ps.CHARCOAL, lw=0.75, zorder=3)
-    ax.text(1.68, c_y + 0.69, "Cor. 3", fontsize=9.6, fontweight="bold", color=ps.BOUNDARY_INK, ha="center", va="center")
-    ax.text(1.68, c_y + 0.30, r"$\sum c_j\alpha_j = 2\pi$" + "\n" + r"$c_j \geq 3,\ \alpha_j \leq \frac{\pi}{2}$", fontsize=8.7, color=ps.CHARCOAL, ha="center", va="center")
+    ax.text(1.68, c_y + 0.52, "Cor. 3", fontsize=9.3, fontweight="bold", color=ps.BOUNDARY_INK, ha="center", va="center")
+    ax.text(1.68, c_y + 0.22, r"$\sum c_j\alpha_j = 2\pi$" + "\n" + r"$c_j \geq 3,\ \alpha_j \leq \frac{\pi}{2}$", fontsize=8.4, color=ps.CHARCOAL, ha="center", va="center")
 
     _draw_card(ax, 2.29, c_y, 1.00, c_h, facecolor=ps.FILL_BLUE, edgecolor=ps.BLUE, lw=0.95, zorder=3)
-    ax.text(2.79, c_y + 0.69, "Thm. 4", fontsize=9.7, fontweight="bold", color=ps.BLUE, ha="center", va="center")
-    ax.text(2.79, c_y + 0.30, "$n=3,4$: $P \\leftrightarrow Q$\n$n \\geq 5$: deform $Q'$", fontsize=8.7, color=ps.CHARCOAL, ha="center", va="center")
+    ax.text(2.79, c_y + 0.52, "Thm. 4", fontsize=9.4, fontweight="bold", color=ps.BLUE, ha="center", va="center")
+    ax.text(2.79, c_y + 0.22, "$n=3,4$: $P \\leftrightarrow Q$\n$n \\geq 5$: deform $Q'$", fontsize=8.4, color=ps.CHARCOAL, ha="center", va="center")
 
     for x_s, x_e in ((1.07, 1.19), (2.17, 2.29)):
         ax.add_artist(
             FancyArrowPatch(
-                (x_s, c_y + 0.46),
-                (x_e, c_y + 0.46),
+                (x_s, c_y + 0.34),
+                (x_e, c_y + 0.34),
                 arrowstyle="->,head_length=3.8,head_width=2.4",
                 lw=0.85,
                 color=ps.CHARCOAL,
@@ -391,21 +391,21 @@ def make_f5_paper_roadmap(out_dir: Path, preview_dir: Path | None) -> None:
 
     ax.text(
         1.70,
-        2.47,
+        1.84,
         r"Sequential convex patches $\Omega_1 \subset \Omega_2 \subset \cdots \subset \Omega_r$ (Ch. 6)",
-        fontsize=8.8,
+        fontsize=8.5,
         color=ps.CHARCOAL,
         ha="center",
         va="center",
     )
 
-    # Route II container (right): x in [3.48, 5.96], y in [2.30, 3.96]
-    _draw_card(ax, 3.48, 2.30, 2.48, 1.66, facecolor=ps.FILL_LIGHT_GRAY, edgecolor=ps.RED, lw=0.95, zorder=1)
+    # Route II container (right): x in [3.48, 5.96], y in [1.71, 2.92]
+    _draw_card(ax, 3.48, 1.71, 2.48, 1.21, facecolor=ps.FILL_LIGHT_GRAY, edgecolor=ps.RED, lw=0.95, zorder=1)
     ax.text(
         3.58,
-        3.77,
+        2.79,
         r"Route II: Explicit Family $P_a \subset \mathbb{H}$ ($n \geq 5$)",
-        fontsize=9.8,
+        fontsize=9.5,
         fontweight="bold",
         color=ps.RED,
         ha="left",
@@ -413,38 +413,38 @@ def make_f5_paper_roadmap(out_dir: Path, preview_dir: Path | None) -> None:
     )
 
     _draw_card(ax, 3.57, c_y, 2.30, c_h, facecolor=ps.FILL_APRICOT, edgecolor=ps.RED, lw=0.95, zorder=3)
-    ax.text(4.72, c_y + 0.69, r"Thm. 5(i): Explicit $P_a$ ($a > 0$)", fontsize=9.7, fontweight="bold", color=ps.RED, ha="center", va="center")
+    ax.text(4.72, c_y + 0.52, r"Thm. 5(i): Explicit $P_a$ ($a > 0$)", fontsize=9.4, fontweight="bold", color=ps.RED, ha="center", va="center")
     ax.text(
         4.72,
-        c_y + 0.30,
+        c_y + 0.22,
         r"Vertices $A_1,\dots,A_n \in \mathbb{H}$ ($k = n - 3$);" + "\n" + r"tessellates $\mathbb{H}$ for every $a > 0$",
-        fontsize=8.8,
+        fontsize=8.5,
         color=ps.CHARCOAL,
         ha="center",
         va="center",
     )
     ax.text(
         4.72,
-        2.47,
+        1.84,
         r"Closed-form $T^l S_a^m(P_a)$ & symmetry $\langle T\rangle$ (Ch. 4)",
-        fontsize=8.8,
+        fontsize=8.5,
         color=ps.CHARCOAL,
         ha="center",
         va="center",
     )
 
     # ---------------- Bottom Tier: Part II (Finite-M Obstructions, Section 3.3) ----------------
-    b_y, b_h = 0.36, 1.24
+    b_y, b_h = 0.27, 0.93
     # Card 1: Lemma 1 (Area)
     _draw_card(ax, 0.04, b_y, 1.89, b_h, facecolor=ps.FILL_BLUE, edgecolor=ps.BLUE, lw=0.90, zorder=3)
-    ax.text(0.985, b_y + 0.98, "1. Counting Area (Lemma 1)", fontsize=9.4, fontweight="bold", color=ps.BLUE, ha="center", va="center")
+    ax.text(0.985, b_y + 0.73, "1. Counting Area (Lemma 1)", fontsize=9.1, fontweight="bold", color=ps.BLUE, ha="center", va="center")
     ax.text(
         0.985,
-        b_y + 0.45,
+        b_y + 0.32,
         r"$M\cdot\mathrm{Area}(P) = -2\pi\chi(S) \in 2\pi\mathbb{Z}^+$"
         + "\n"
         + r"Rules out $\mathrm{Area}(P) \notin \mathbb{Q}\pi$",
-        fontsize=8.8,
+        fontsize=8.5,
         color=ps.CHARCOAL,
         ha="center",
         va="center",
@@ -452,14 +452,14 @@ def make_f5_paper_roadmap(out_dir: Path, preview_dir: Path | None) -> None:
 
     # Card 2: Penrose Red-Blue Edge Imbalance
     _draw_card(ax, 2.055, b_y, 1.89, b_h, facecolor=ps.FILL_APRICOT, edgecolor=ps.RED, lw=0.90, zorder=3)
-    ax.text(3.00, b_y + 0.98, "2. Counting Edges (Penrose)", fontsize=9.4, fontweight="bold", color=ps.RED, ha="center", va="center")
+    ax.text(3.00, b_y + 0.73, "2. Counting Edges (Penrose)", fontsize=9.1, fontweight="bold", color=ps.RED, ha="center", va="center")
     ax.text(
         3.00,
-        b_y + 0.45,
-        r"$1$ blue top vs. $(n-3)$ red bottom"
+        b_y + 0.32,
+        r"$1$ blue top vs. $k = n\!-\!3$ red bottom"
         + "\n"
-        + r"($\ell_1 < \ell_2/5 \Rightarrow (n-3)M = M$)",
-        fontsize=8.8,
+        + r"($\ell_1 < \ell_2/5,\, a < a_5 \Rightarrow kM = M$)",
+        fontsize=8.3,
         color=ps.CHARCOAL,
         ha="center",
         va="center",
@@ -467,14 +467,14 @@ def make_f5_paper_roadmap(out_dir: Path, preview_dir: Path | None) -> None:
 
     # Card 3: Theorem 6 (Angle Frequency)
     _draw_card(ax, 4.07, b_y, 1.89, b_h, facecolor=ps.FILL_GREEN, edgecolor=ps.GREEN, lw=0.90, zorder=3)
-    ax.text(5.015, b_y + 0.98, "3. Counting Angles (Thm. 6)", fontsize=9.4, fontweight="bold", color=ps.GREEN, ha="center", va="center")
+    ax.text(5.015, b_y + 0.73, "3. Counting Angles (Thm. 6)", fontsize=9.1, fontweight="bold", color=ps.GREEN, ha="center", va="center")
     ax.text(
         5.015,
-        b_y + 0.45,
+        b_y + 0.32,
         r"Tile hull $F$ vs. vertex hull $\mathrm{conv}(C)$"
         + "\n"
         + r"$F \cap \mathrm{conv}(C) = \emptyset$ (also for $Q$)",
-        fontsize=8.8,
+        fontsize=8.5,
         color=ps.CHARCOAL,
         ha="center",
         va="center",
@@ -482,69 +482,69 @@ def make_f5_paper_roadmap(out_dir: Path, preview_dir: Path | None) -> None:
 
     ax.text(
         3.00,
-        0.14,
+        0.11,
         r"Part II: Why Finitely Many ($M$) Tiles Cannot Tessellate Any Compact Quotient $S = \Gamma\backslash\mathbb{H}^2$ (Section 3.3)",
-        fontsize=9.8,
+        fontsize=9.5,
         fontweight="bold",
         color=ps.BOUNDARY_INK,
         ha="center",
         va="center",
     )
 
-    # ---------------- Planar Non-Crossing Connector Arrows (y = 2.30 -> y = 1.60) ----------------
-    pill = dict(boxstyle="round,pad=0.12", facecolor=ps.BG_WHITE, edgecolor="none")
+    # ---------------- Planar Non-Crossing Connector Arrows (y = 1.71 -> y = 1.20) ----------------
+    pill = dict(boxstyle="round,pad=0.08", facecolor=ps.BG_WHITE, edgecolor="none")
     # (1) Route I (Thm. 4) -> Card 1 (Lemma 1)
     ax.add_artist(
         FancyArrowPatch(
-            (2.35, 2.30),
-            (0.75, 1.61),
-            arrowstyle="->,head_length=4.6,head_width=2.8",
+            (2.35, 1.71),
+            (0.75, 1.21),
+            arrowstyle="->,head_length=4.4,head_width=2.6",
             lw=1.05,
             color=ps.BLUE,
             zorder=4,
         )
     )
-    ps.label_text(ax, 1.25, 2.02, r"all $n \geq 3$", color=ps.BLUE, fontsize=9.0, halo=False, bbox=pill)
+    ps.label_text(ax, 1.25, 1.50, r"all $n \geq 3$", color=ps.BLUE, fontsize=8.7, halo=False, bbox=pill)
 
     # (2) Route II (Thm. 5) -> Card 1 (Lemma 1)
     ax.add_artist(
         FancyArrowPatch(
-            (3.78, 2.30),
-            (1.48, 1.61),
-            arrowstyle="->,head_length=4.6,head_width=2.8",
+            (3.78, 1.71),
+            (1.48, 1.21),
+            arrowstyle="->,head_length=4.4,head_width=2.6",
             lw=1.05,
             color=ps.RED,
             zorder=4,
         )
     )
-    ps.label_text(ax, 2.66, 1.96, r"almost all $a > 0$", color=ps.RED, fontsize=9.0, halo=False, bbox=pill)
+    ps.label_text(ax, 2.66, 1.46, r"almost all $a > 0$", color=ps.RED, fontsize=8.7, halo=False, bbox=pill)
 
     # (3) Route II (Thm. 5) -> Card 2 (Red-Blue Edges)
     ax.add_artist(
         FancyArrowPatch(
-            (4.42, 2.30),
-            (3.05, 1.61),
-            arrowstyle="->,head_length=4.6,head_width=2.8",
+            (4.42, 1.71),
+            (3.05, 1.21),
+            arrowstyle="->,head_length=4.4,head_width=2.6",
             lw=1.05,
             color=ps.RED,
             zorder=4,
         )
     )
-    ps.label_text(ax, 3.84, 1.94, r"$0 < a < c_n$", color=ps.RED, fontsize=9.0, halo=False, bbox=pill)
+    ps.label_text(ax, 3.84, 1.45, r"$0 < a < c_n$", color=ps.RED, fontsize=8.7, halo=False, bbox=pill)
 
     # (4) Route II (Thm. 5) -> Card 3 (Theorem 6, dashed: explicit in Ch. 5)
     ax.add_artist(
         FancyArrowPatch(
-            (5.00, 2.30),
-            (5.00, 1.61),
-            arrowstyle="->,head_length=4.6,head_width=2.8",
+            (5.00, 1.71),
+            (5.00, 1.21),
+            arrowstyle="->,head_length=4.4,head_width=2.6",
             lw=1.05,
             linestyle="--",
             color=ps.GREEN,
             zorder=4,
         )
     )
-    ps.label_text(ax, 5.08, 1.96, r"$a \notin \{a_N\}$ (Ch. 5)", color=ps.GREEN, fontsize=8.9, ha="left", halo_width=2.8)
+    ps.label_text(ax, 5.08, 1.46, r"$a \notin \{a_N\}$ (Ch. 5)", color=ps.GREEN, fontsize=8.6, ha="left", halo_width=2.8)
 
     pdf_out = out_dir / "fig_ch3_paper_roadmap.pdf"
     png_out = (preview_dir / "F5_preview.png") if preview_dir else None
@@ -596,13 +596,13 @@ def _penrose_tile_boundary(scale: float = 1.0, shift_x: float = 0.0) -> tuple[np
 def make_f6_penrose_imbalance(out_dir: Path, preview_dir: Path | None) -> None:
     """F6: Penrose's non-convex indentation imbalance vs. convex red-blue edges in P_{0.05}."""
     ps.apply_style()
-    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 4.65))
-    ax_a = fig.add_axes([0.150, 0.530, 0.700, 0.435])
-    ax_b = fig.add_axes([0.045, 0.045, 0.375, 0.420])
-    ax_z = fig.add_axes([0.475, 0.075, 0.475, 0.370])
+    fig = plt.figure(figsize=(ps.TEXTWIDTH_IN, 2.80))
+    ax_a = fig.add_axes([0.020, 0.13, 0.440, 0.77])
+    ax_b = fig.add_axes([0.495, 0.13, 0.235, 0.77])
+    ax_z = fig.add_axes([0.755, 0.17, 0.230, 0.68])
 
-    fig.text(0.020, 0.962, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
-    fig.text(0.020, 0.465, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.020, 0.925, "(a)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
+    fig.text(0.495, 0.925, "(b)", fontsize=ps.FONT_PANEL, fontweight="bold", color=ps.BOUNDARY_INK)
 
     # ---------------- Panel (a): Penrose non-convex binary tile in H ----------------
     xlim_a = (-0.36, 2.42)
