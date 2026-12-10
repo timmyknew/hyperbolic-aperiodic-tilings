@@ -26,12 +26,15 @@ before writing them into Chapter6.tex (per AGENTS.md Rule 2):
         (n >= 5, 2 <= j <= n), illustrating hyperbolic non-amenable boundary absorption.
   V3 (Sec. 6.3): n >= 5 two-vertex equilateral four-bar linkage deformation:
       - Exact Fraction bounds on ((2*pi - pi/10)/(3n+1), 2*pi/(3n+1)) for n = 5..30;
-      - Chord bounds ell < d_D(A_2, A_5) < 3*ell, monotone area-sum coupling
+      - Chord bounds ell < d_D(A_2, A_5) < 3*ell, continuous area-sum coupling
         Sigma_quad(varphi) = 2*pi - Area(A_2 A_3 A_4 A_5) up to collinear limit > pi,
         bisection root hitting 4*alpha_1 + 3*sum_{j>=2} alpha_j = 2*pi with all sides = ell,
         max_j alpha_j < pi/2, and Area(Q) = (n - 8/3)*pi + theta/3.
   V4 (Sec. 6.4): Local vertex-star congruence vs. global symmetry failure on Omega_4
-      (n = 4, gamma = 0.5) and Omega_3 (n = 5, theta = 0.383).
+      (n = 4, gamma = 0.5): exact directed-edge propagation of all 1,711 OP pairs;
+      1,667 fail in Layer 1, 44 match geometrically there and fail by existing
+      angle-type conflicts in Layer 2 in both directions. Missing boundary tiles
+      are inconclusive, not failures; geometric residuals use tolerance 1e-8.
   V5 (Sec. 6.1--6.4): Benchmark numerical values cited in Chapter 6 and Table 6.1.
 """
 
@@ -704,7 +707,7 @@ def verify_v3_deformation_n_ge_5() -> float:
         # Required increase of angle sum: (2 - (3n+1)*theta)/3 in (0, 1/30)*pi
         assert (Fraction(2) - (3 * n + 1) * lo_th) / 3 == Fraction(1, 30)
 
-    # 3b. Linkage geometry, monotone Gauss-Bonnet coupling, and root accuracy
+    # 3b. Continuous Gauss-Bonnet coupling, endpoint signs, and root accuracy
     for n in (5, 6, 7, 8, 10, 12):
         lo = (2.0 * math.pi - math.pi / 10.0) / (3 * n + 1)
         hi = 2.0 * math.pi / (3 * n + 1)
@@ -722,8 +725,9 @@ def verify_v3_deformation_n_ge_5() -> float:
         varphi_deg = math.acos(max(-1.0, min(1.0, cos_phi_deg)))
         assert varphi_deg < varphi_star < varphi0
 
-        # Verify strict monotone increase of quadrilateral angle sum Sigma_quad(varphi) as varphi decreases
-        # and verify all four quadrilateral interior angles remain strictly in (0, pi) on (varphi_deg, varphi0]
+        # Sample the continuous linkage branch and its opposite-sign endpoints.
+        # Continuity and the intermediate value theorem justify existence, not
+        # an unproved monotonicity assertion. Check sampled interior angles too.
         A2, A5 = V0[1], V0[4]
         u_dir = disk_to_origin(A2, A5)
         u_dir /= abs(u_dir)
@@ -739,7 +743,7 @@ def verify_v3_deformation_n_ge_5() -> float:
             sigma_vals.append(sum(q_angs))
         assert sigma_vals[0] < 4.0 * theta < math.pi - math.pi / 10.0
         assert sigma_vals[-1] > math.pi
-        assert all(sigma_vals[i + 1] > sigma_vals[i] for i in range(len(sigma_vals) - 1))
+        assert all(math.isfinite(value) for value in sigma_vals)
 
         # Verify solution accuracy, strict Klein convexity, and analytic alpha_j < pi/2 bounds on W_sol
         angs_sol = [disk_angle_at(W_sol[j], W_sol[(j - 1) % n], W_sol[(j + 1) % n]) for j in range(n)]
@@ -789,7 +793,7 @@ def verify_v3_deformation_n_ge_5() -> float:
         max_err = max(max_err, abs(math.tan(th5 - p0_5) - tan_ex))
 
     assert max_err < TOL, f"V3 failed: max_err={max_err}"
-    print(f"[PASS] V3 n>=5 four-bar linkage deformation, monotone Gauss-Bonnet coupling & roots (max_err = {max_err:.3e})")
+    print(f"[PASS] V3 n>=5 four-bar linkage deformation, continuous Gauss-Bonnet coupling & bracketed roots (max_err = {max_err:.3e})")
     return max_err
 
 
@@ -797,143 +801,176 @@ def verify_v3_deformation_n_ge_5() -> float:
 # V4: Section 6.4 -- Local Star Congruence vs. Global Symmetry Failure
 # ---------------------------------------------------------------------------
 def verify_v4_local_star_vs_global_symmetry() -> float:
-    verts_q, beta, _, _, _ = build_rhombus_disk(0.5)
-    patch4 = grow_proposition2_patch(
-        shape=verts_q,
-        types=[0, 1, 0, 1],
-        recipe=[7, 6],
-        angles=[0.5, 2.0 * beta],
-        rounds=3,
-    )
-    # Deep vertices: already completed (13 corners) inside Omega_3 (cring <= 2), surrounded by ring 3
-    deep = [v for v in patch4.verts if sum(1 for r in v.cring if r <= 2) == 13]
-    assert len(deep) == 88  # V_3 = 88!
+    """Exact incidence propagation; floating-point geometry is a separate cross-check.
 
-    def star_entries(v: PatchVertex):
+    Layer 0 is the 13-tile star. Layer j+1 adds all tiles incident to a vertex
+    of Layer j. A missing source or target neighbor at the finite patch boundary
+    is inconclusive, never a conflict. Only incompatible existing incidences
+    exclude an extension to a tiling containing Omega_4.
+    """
+    from collections import deque
+
+    verts_q, beta, _, _, _ = build_rhombus_disk(0.5)
+    patch4 = grow_proposition2_patch(verts_q, [0, 1, 0, 1], [7, 6], [0.5, 2.0 * beta], rounds=3)
+    deep = [v for v in patch4.verts if sum(r <= 2 for r in v.cring) == 13]
+    assert len(deep) == 88
+    directed_edges = {}
+    for ti, tile in enumerate(patch4.tiles):
+        kl = [to_klein(z) for z in tile["pos"]]
+        # Numerical orientation cross-check only; propagation below uses integer IDs.
+        assert sum(kl[k][0] * kl[(k + 1) % 4][1] - kl[(k + 1) % 4][0] * kl[k][1]
+                   for k in range(4)) > 0.0
+        for k, v in enumerate(tile["objs"]):
+            edge = (v.vid, tile["objs"][(k + 1) % 4].vid)
+            assert edge not in directed_edges, f"Duplicate directed edge: {edge}"
+            directed_edges[edge] = (ti, k)
+
+    def star_entries(v):
+        # Start at an arbitrary recorded incidence; follow reversed incoming edges
+        # counterclockwise. No coordinate tolerance enters the cyclic star class.
+        first = v.inc[0]
         entries = []
-        for ti, k_idx in v.inc:
-            pos = patch4.tiles[ti]["pos"]
-            q_next = pos[(k_idx + 1) % 4]
-            ang = cmath.phase(disk_to_origin(v.pos, q_next))
-            entries.append((ang, patch4.types[k_idx], ti, k_idx))
-        entries.sort(key=lambda x: x[0])
+        current = first
+        for _ in range(13):
+            ti, k = current
+            entries.append((patch4.types[k], ti, k))
+            prev = patch4.tiles[ti]["objs"][(k - 1) % 4].vid
+            current = directed_edges[(v.vid, prev)]
+        assert current == first and len({e[1] for e in entries}) == 13
+        assert {(ti, k) for _, ti, k in entries} == set(v.inc)
+        # Independently check that geometric ray order has the same cyclic order.
+        geometric = sorted(v.inc, key=lambda item: cmath.phase(disk_to_origin(
+            v.pos, patch4.tiles[item[0]]["pos"][(item[1] + 1) % 4])))
+        order = [(ti, k) for _, ti, k in entries]
+        start = geometric.index(order[0])
+        assert order == geometric[start:] + geometric[:start]
         return entries
 
-    def canonical_star_key(entries) -> str:
-        s = "".join(str(e[1]) for e in entries)
-        return min(s[i:] + s[:i] for i in range(len(s)))
-
-    by_key: dict[str, list[PatchVertex]] = {}
-    for v in deep:
-        k_str = canonical_star_key(star_entries(v))
-        by_key.setdefault(k_str, []).append(v)
-
-    # Build Klein spatial index for fast tile lookup in Omega_4 (18,481 rhombi)
-    GRID = 120
-    grid_cells: dict[tuple[int, int], list[int]] = {}
-    tile_klein = []
-    tile_centres = []
-
-    def cell_idx(val: float) -> int:
-        return max(0, min(GRID - 1, int((val + 1.0) * 0.5 * GRID)))
-
-    for ti, t in enumerate(patch4.tiles):
-        kl = [to_klein(pt) for pt in t["pos"]]
-        tile_klein.append(kl)
-        c_pt = disk_point_towards(t["pos"][0], t["pos"][2], d_disk(t["pos"][0], t["pos"][2]) * 0.5)
-        tile_centres.append(c_pt)
-        xs = [p[0] for p in kl]
-        ys = [p[1] for p in kl]
-        for ix in range(cell_idx(min(xs)), cell_idx(max(xs)) + 1):
-            for iy in range(cell_idx(min(ys)), cell_idx(max(ys)) + 1):
-                grid_cells.setdefault((ix, iy), []).append(ti)
-
-    def locate_tile(w: complex) -> int:
-        kx, ky = to_klein(w)
-        cands = grid_cells.get((cell_idx(kx), cell_idx(ky)), [])
-        for ti in cands:
-            kl = tile_klein[ti]
-            if all(
-                (kl[(i + 1) % 4][0] - kl[i][0]) * (ky - kl[i][1])
-                - (kl[(i + 1) % 4][1] - kl[i][1]) * (kx - kl[i][0])
-                >= -1e-11
-                for i in range(4)
-            ):
-                return ti
-        return -1
-
-    # Precompute star entries and immediate 2-ring neighborhood tiles for each deep vertex
-    # Because 7 and 6 are coprime (and 13 is prime), every unordered pair of distinct vertices in the same
-    # orientation-preserving cyclic star class determines a UNIQUE orientation-preserving star-matching isometry.
-    class_sizes = sorted((len(grp) for grp in by_key.values()), reverse=True)
-    assert class_sizes == [46, 37, 5], f"Unexpected star class sizes: {class_sizes}"
-    total_unordered_pairs = sum(sz * (sz - 1) // 2 for sz in class_sizes)
-    assert total_unordered_pairs == 1711
-
     star_cache = {v.vid: star_entries(v) for v in deep}
-    # Precompute tiles incident to any vertex of the 13-tile star of v (all strictly inside Omega_4!)
-    ring2_tiles_cache: dict[int, list[int]] = {}
+    by_key = {}
+    layers_cache = {}
     for v in deep:
-        star_tis = {ti for ti, _ in v.inc}
-        nbr_tis = set(star_tis)
-        for ti in star_tis:
-            for u_v in patch4.tiles[ti]["objs"]:
-                for ti2, _ in u_v.inc:
-                    nbr_tis.add(ti2)
-        ring2_tiles_cache[v.vid] = sorted(nbr_tis - star_tis)
+        word = "".join(str(e[0]) for e in star_cache[v.vid])
+        key = min(word[i:] + word[:i] for i in range(13))
+        by_key.setdefault(key, []).append(v)
+        star = {ti for ti, _ in v.inc}
+        assert all(len(u.inc) == 13 for ti in star for u in patch4.tiles[ti]["objs"])
+        layers = [star]
+        for _ in range(2):
+            previous = layers[-1]
+            layers.append(previous | {tj for ti in previous for u in patch4.tiles[ti]["objs"]
+                                      for tj, _ in u.inc})
+        layers_cache[v.vid] = layers
+    class_sizes = sorted((len(group) for group in by_key.values()), reverse=True)
+    assert class_sizes == [46, 37, 5]
+    assert sum(n * (n - 1) // 2 for n in class_sizes) == 1711
 
-    # Test ALL 1,711 unordered same-class OP pairs (unique OP star-matching isometry per pair)
-    tested_pairs = 0
-    tested_isometries = 0
-    for k_str, group in by_key.items():
-        if len(group) < 2:
-            continue
-        for i_g in range(len(group)):
-            q1 = group[i_g]
-            s1 = star_cache[q1.vid]
-            t1_str = "".join(str(e[1]) for e in s1)
-            cand_tiles = ring2_tiles_cache[q1.vid]
-            ti1, k1 = s1[0][2], s1[0][3]
-            a1_pos, b1_pos = q1.pos, patch4.tiles[ti1]["pos"][(k1 + 1) % 4]
-            for j_g in range(i_g + 1, len(group)):
-                q2 = group[j_g]
-                s2 = star_cache[q2.vid]
-                t2_str = "".join(str(e[1]) for e in s2)
-                shifts = [r_sh for r_sh in range(13) if t2_str[r_sh:] + t2_str[:r_sh] == t1_str]
-                assert len(shifts) == 1, f"Expected unique OP cyclic match (gcd(7,6)=1), got {len(shifts)}"
-                rot_shift = shifts[0]
-                ti2, k2 = s2[rot_shift][2], s2[rot_shift][3]
-                iso = disk_isometry_mapping_ray(
-                    a1_pos,
-                    b1_pos,
-                    q2.pos,
-                    patch4.tiles[ti2]["pos"][(k2 + 1) % 4],
-                )
-                tested_isometries += 1
-                mismatched = False
-                for ti_chk in cand_tiles:
-                    gc = iso(tile_centres[ti_chk])
-                    hit_ti = locate_tile(gc)
-                    if hit_ti < 0:
-                        continue
-                    target_pos = patch4.tiles[hit_ti]["pos"]
-                    ok = all(
-                        any(d_disk(iso(z_pt), y_pt) < 1e-5 for y_pt in target_pos)
-                        for z_pt in patch4.tiles[ti_chk]["pos"]
-                    )
-                    if not ok:
-                        mismatched = True
-                        break
-                assert mismatched, "Expected star-matching isometry between distinct vertices to fail globally!"
-                tested_pairs += 1
+    def seed(q1, q2):
+        s1, s2 = star_cache[q1.vid], star_cache[q2.vid]
+        word1, word2 = [e[0] for e in s1], [e[0] for e in s2]
+        shifts = [j for j in range(13) if word2[j:] + word2[:j] == word1]
+        assert len(shifts) == 1  # A nonconstant length-13 binary word has no proper period.
+        _, ti1, k1 = s1[0]
+        _, ti2, k2 = s2[shifts[0]]
+        assert (k2 - k1) % 2 == 0
+        return ti1, ti2, (k2 - k1) % 4, k1, k2
 
-    assert tested_pairs == 1711 and tested_isometries == 1711
-    print(
-        f"[PASS] V4 Local star congruence vs. global symmetry failure verified on Omega_4 "
-        f"({len(by_key)} cyclic star classes of sizes {class_sizes} among 88 deep vertices; "
-        f"all {tested_isometries} unordered same-class OP isometries fail on star-adjacent tiles)"
-    )
-    return 0.0
+    def propagate(q1, q2, allowed):
+        ti1, ti2, shift, _, _ = seed(q1, q2)
+        tile_map = {ti1: (ti2, shift)}
+        target_map = {ti2: ti1}
+        vertex_map = {}
+        inverse_vertices = {}
+        queue = deque([ti1])
+        missing_target = 0
+        while queue:
+            src = queue.popleft()
+            dst, sh = tile_map[src]
+            so, do = patch4.tiles[src]["objs"], patch4.tiles[dst]["objs"]
+            for k in range(4):
+                vs, vd = so[k].vid, do[(k + sh) % 4].vid
+                if ((vs in vertex_map and vertex_map[vs] != vd)
+                        or (vd in inverse_vertices and inverse_vertices[vd] != vs)):
+                    return tile_map, missing_target, ("vertex_conflict", src, dst, vs, vd)
+                vertex_map[vs], inverse_vertices[vd] = vd, vs
+            for k in range(4):
+                sn = directed_edges.get((so[(k + 1) % 4].vid, so[k].vid))
+                if sn is None or sn[0] not in allowed:
+                    continue
+                dn = directed_edges.get((do[(k + 1 + sh) % 4].vid, do[(k + sh) % 4].vid))
+                if dn is None:
+                    missing_target += 1
+                    continue  # An unbuilt target neighbor is not evidence of failure.
+                ns, ks = sn
+                nd, kd = dn
+                new_shift = (kd - ks) % 4
+                if any(patch4.types[j] != patch4.types[(j + new_shift) % 4] for j in range(4)):
+                    return tile_map, missing_target, ("angle_type_conflict", src, dst, ns, nd, ks, kd)
+                if ((ns in tile_map and tile_map[ns] != (nd, new_shift))
+                        or (nd in target_map and target_map[nd] != ns)):
+                    return tile_map, missing_target, ("tile_conflict", ns, nd, new_shift)
+                if ns not in tile_map:
+                    tile_map[ns], target_map[nd] = (nd, new_shift), ns
+                    queue.append(ns)
+        return tile_map, missing_target, None
+
+    def geometric_error(q1, q2, tile_map):
+        ti1, ti2, _, k1, k2 = seed(q1, q2)
+        iso = disk_isometry_mapping_ray(q1.pos, patch4.tiles[ti1]["pos"][(k1 + 1) % 4],
+                                       q2.pos, patch4.tiles[ti2]["pos"][(k2 + 1) % 4])
+        error = max(d_disk(iso(patch4.tiles[src]["pos"][k]),
+                           patch4.tiles[dst]["pos"][(k + sh) % 4])
+                    for src, (dst, sh) in tile_map.items() for k in range(4))
+        assert error < 1e-8, f"Geometric cross-check failed: {q1.vid}->{q2.vid}, {error}"
+        return error
+
+    fail1 = survive1 = fail2_forward = fail2_reverse = tested = 0
+    max_geometry = 0.0
+    witness = None
+    example_conflict = None
+    for group in by_key.values():
+        for i, q1 in enumerate(group):
+            for q2 in group[i + 1:]:
+                tested += 1
+                mapped, missing, conflict = propagate(q1, q2, layers_cache[q1.vid][1])
+                if conflict is not None:
+                    assert conflict[0] == "angle_type_conflict", conflict
+                    fail1 += 1
+                    continue
+                assert missing == 0 and set(mapped) == layers_cache[q1.vid][1]
+                assert len(mapped) == 286  # 13 star tiles plus 273 adjacent tiles.
+                survive1 += 1
+                forward_error = geometric_error(q1, q2, mapped)
+                reverse, missing_rev, conflict_rev = propagate(q2, q1, layers_cache[q2.vid][1])
+                assert conflict_rev is None and missing_rev == 0
+                assert set(reverse) == layers_cache[q2.vid][1]
+                assert reverse == {dst: (src, (-sh) % 4) for src, (dst, sh) in mapped.items()}
+                max_geometry = max(max_geometry, forward_error, geometric_error(q2, q1, reverse))
+                if (q1.vid, q2.vid) == (2, 27):
+                    assert mapped[300][0] == 5129  # Regression: the old Klein lookup chose 5128.
+                    witness = (len(mapped), forward_error)
+                # Both conflicts must involve existing source AND target neighbors.
+                for source, target, direction in ((q1, q2, "forward"), (q2, q1, "reverse")):
+                    _, _, conflict2 = propagate(source, target, layers_cache[source.vid][2])
+                    assert conflict2 is not None and conflict2[0] == "angle_type_conflict", conflict2
+                    if direction == "forward":
+                        fail2_forward += 1
+                        if example_conflict is None:
+                            example_conflict = (source.vid, target.vid, conflict2)
+                    else:
+                        fail2_reverse += 1
+    assert tested == 1711 and (fail1, survive1) == (1667, 44)
+    assert fail2_forward == fail2_reverse == 44 and witness is not None
+    print(f"[PASS] V4 exact directed-edge propagation on Omega_4: 88 deep vertices; "
+          f"cyclic OP classes {class_sizes}; {tested} pairs; Layer 1 fails={fail1}, "
+          f"matches={survive1}; Layer 2 angle conflicts forward/reverse="
+          f"{fail2_forward}/{fail2_reverse}; remaining=0")
+    print(f"  Geometry cross-check of all 44 Layer-1 matches in both directions: "
+          f"max hyperbolic vertex error={max_geometry:.3e} (<1e-8); "
+          f"pair 2->27: {witness[0]} tiles, error={witness[1]:.3e}")
+    print(f"  Example internal Layer-2 conflict (source vertex, target vertex, "
+          f"kind/current source/current target/neighbor source/neighbor target/corners): {example_conflict}")
+    return 0.0  # Exact combinatorial result; cross-check error is reported separately.
 
 
 # ---------------------------------------------------------------------------
@@ -970,7 +1007,7 @@ def verify_v6_final_text_claims() -> float:
     (b) boundary capacity  V_r <= #(2beta)_{dOmega_r} <= 2 B_r  and the ratios B_r / V_r (n = 4);
     (c) asymptotic growth factor and limiting ratio B_r / V_r from the linear recurrence;
     (d) n = 5, theta = 0.383: initial weighted excess (3n+1)theta - 2pi, required increase,
-        collinear limit varphi_deg and excess there, monotone excess on [varphi_deg, varphi0];
+        collinear limit varphi_deg and opposite-sign excess endpoints on the continuous branch;
     (e) outermost |zeta| of Omega_4 (n = 4) and Omega_3 (n = 5);
     (f) Theorem 5 benchmark P_1 (n = 5): ell_1(1) != ell_2, so <T> x <R_0> is the full symmetry group.
     """
@@ -1033,7 +1070,7 @@ def verify_v6_final_text_claims() -> float:
     max_err = max(max_err, abs(excess(varphi0) - init_exc))
     grid = np.linspace(varphi0, varphi_deg + 1e-6, 400)
     vals = [excess(float(p)) for p in grid]
-    assert all(vals[i + 1] > vals[i] for i in range(len(vals) - 1))
+    assert vals[0] < 0.0 and all(math.isfinite(value) for value in vals)
     assert vals[-1] > 0.0
     max_err = max(max_err, abs(excess(varphi_star)))
 

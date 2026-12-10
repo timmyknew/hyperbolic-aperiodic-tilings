@@ -17,7 +17,7 @@ before writing them into Chapter5.tex (per AGENTS.md Rule 2):
   V3 (Sec. 5.3): Pairwise distinctness of (u, v, w) for all a != a_6 = 2/sqrt(3) (so L = 3
       for all a not in {a_N}), exact Fraction classification of local corner solutions
       (c_1 + 2*c_2 - c_3)*u + c_3*pi in {pi, 2*pi} proving non-generic solutions exist iff
-      a = a_N = 2*cot(2*pi/N) (N >= 5) with minimum a_5 = 2*tan(pi/10) = 2*sqrt(5 - 2*sqrt(5)),
+      a = a_N = 2*cot(2*pi/N) (N >= 5) with minimum a_5 = 2*tan(pi/10) = 2*sqrt(1 - 2/sqrt(5)),
       separating linear functional (-1, -2, 1) . f_1 = -2*(n - 4)/n < 0 vs. 0 on conv(C),
       and SciPy LP cross-checks at rational non-special delta vs. exceptional a_N.
   V4 (Sec. 5.4): Showcase pentagon P_2 (n = 5, a = a_8 = 2): exact angles (pi/4, pi/2, 3*pi/4),
@@ -285,8 +285,8 @@ def verify_v3_thm6_and_exceptional_set() -> float:
     assert generic_2pi == {(2, 0, 2), (0, 1, 2)}
     assert special_u_over_pi == predicted_u_over_pi, "Exact exceptional set must be {u = 2*pi/N : N >= 5}!"
 
-    # Check exact radical form of a_5 = 2*tan(pi/10) = 2*sqrt(5 - 2*sqrt(5)) / sqrt(5)? Wait: check!
-    # Wait: tan^2(pi/10) = (1 - cos(pi/5)) / (1 + cos(pi/5)); cos(pi/5) = (1 + sqrt(5))/4
+    # Verify the radical form using tan^2(pi/10) = (1 - cos(pi/5)) / (1 + cos(pi/5))
+    # and cos(pi/5) = (1 + sqrt(5))/4.
     # => tan^2(pi/10) = (3 - sqrt(5)) / (5 + sqrt(5)) = (3 - sqrt(5))*(5 - sqrt(5)) / 20 = (20 - 8*sqrt(5))/20 = 1 - 2/sqrt(5) = (5 - 2*sqrt(5))/5!
     a5_trig = 2.0 * math.tan(math.pi / 10.0)
     a5_rad = 2.0 * math.sqrt(1.0 - 2.0 / math.sqrt(5.0))

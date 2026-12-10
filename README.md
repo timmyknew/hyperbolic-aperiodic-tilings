@@ -73,8 +73,10 @@ python -B scripts/verify_ch7_methodology.py
 | 3 | `verify_ch3_mm_overview.py` | Quotient areas, 3,780 Cor. 3 triples, Thm. 4/5, Thm. 6 LP | `5.86e-14` |
 | 4 | `verify_ch4_thm5_geometry.py` | `P_a` convexity, 2D area, `BS(1, k)` / `Γ_a`, 60,000-pt partition | `2.91e-13` |
 | 5 | `verify_ch5_aperiodicity.py` | Area, red–blue edges, T-junctions, Thm. 6 LP, `P_2` `M = 8` quotient | `1.31e-14` |
-| 6 | `verify_ch6_thm4_contrast.py` | `n = 3, 4`, `Ω_4` (18,481 tiles) excess, `n ≥ 5` linkage, 1,711 OP star pairs | `1.55e-13` (core); `1.19e-10` (`Ω_4` gap) |
+| 6 | `verify_ch6_thm4_contrast.py` | `n = 3, 4`, `Ω_4` (18,481 tiles) excess, `n ≥ 5` linkage, two layers around 1,711 orientation-preserving star pairs | `1.55e-13` (core), `1.19e-10` (`Ω_4` gap), `4.87e-10` (star matches) |
 | 7 | `verify_ch7_methodology.py` | Analytic arcs, Cayley culling, `μ_p`, 13-layer Thm. 5, far-edge anchoring | `3.79e-13` (core); `3.40e-53` (13-tile fan) |
+
+For Chapter 6, V4 checks all 1,711 candidate pairs among 88 interior vertices of Ω₃. Each layer adds tiles sharing a vertex with the current patch. Exact directed-edge propagation rules out 1,667 pairs in the first layer. All 44 remaining pairs agree there, with a maximum hyperbolic vertex error below 1e-8 in both directions. In the second layer, every one of those pairs gives an angle-type conflict in both directions inside Ω₄. This excludes these particular matches in any extension of Ω₄. The test does not determine the full symmetry group.
 
 ---
 

@@ -416,7 +416,12 @@ function grow(patch){
     wPrev = lf.objs[(lf.c - 2 + n) % n];
     chains.push(chain.slice(1, -1));
   }
-  patch.boundary = [].concat.apply([], chains);
+  // Match the Python construction: end each circuit at the first one-tile
+  // vertex so that both renderers make the same choices in the next round.
+  const boundary = [].concat.apply([], chains);
+  const last = boundary.findIndex(v => v.corners.length === 1);
+  if (last < 0) throw new Error('No one-tile boundary vertex');
+  patch.boundary = boundary.slice(last + 1).concat(boundary.slice(0, last + 1));
   patch.bnds.push(patch.boundary);
   patch.rings = ring;
   patch.closing.push(worst);
@@ -469,15 +474,25 @@ function prepare(P){
 function locate(P, w){
   const k = klein(w), c = P.grid[P.cell(k[0]) * GRID + P.cell(k[1])];
   if (!c) return -1;
+  // A fixed cross-product tolerance can exceed an entire rim tile's area.
+  // Prefer strict containment. Only allow coordinate roundoff scaled by edge length.
+  let best = -1, bestCross = -Infinity;
   for (const ti of c){
-    const kl = P.tiles[ti].kl, n = kl.length; let inside = true;
+    const kl = P.tiles[ti].kl, n = kl.length;
+    let minCross = Infinity;
     for (let i = 0; i < n; i++){
       const a = kl[i], b = kl[(i + 1) % n];
-      if ((b[0] - a[0]) * (k[1] - a[1]) - (b[1] - a[1]) * (k[0] - a[0]) < -1e-12){ inside = false; break; }
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const cross = dx * (k[1] - a[1]) - dy * (k[0] - a[0]);
+      if (cross < -8 * Number.EPSILON * (Math.abs(dx) + Math.abs(dy))){
+        minCross = -Infinity;
+        break;
+      }
+      minCross = Math.min(minCross, cross);
     }
-    if (inside) return ti;
+    if (minCross > bestCross){ best = ti; bestCross = minCross; }
   }
-  return -1;
+  return best;
 }
 
 /* =================================================================== state */
