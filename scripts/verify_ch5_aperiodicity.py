@@ -25,7 +25,7 @@ before writing them into Chapter5.tex (per AGENTS.md Rule 2):
       constructive torsion-free index-8 normal subgroup via Gamma_0 ->> D_4 yielding a closed
       genus-2 surface (M = 8 tiles, V = 10 vertices, E = 20 edges, chi = -2, Area = 4*pi),
       BFS patch non-overlap check in D, general even-N (2,2,2,N/2) & equilateral (n=6, a_6)
-      periodic closures, and odd-N edge-to-edge parity clash ell_1(a_N) != ell_2.
+      periodic closures, and odd-N edge-to-edge compact-quotient exclusion (all odd N in [5, 501]).
   V5 (Sec. 5.5): Exact benchmark values for Table 5.1 and parameter-axis landmarks (F14, F18).
   V6 (Figs. F15--F17 & Full Prose): Exhaustive T-junction / partial-overlap elimination along
       coloured and uncoloured edges under ell_1 < ell_2 / 5, exact 2-simplex separation and
@@ -503,10 +503,37 @@ def verify_v4_p2_dual_tilings_and_genus2_quotient() -> float:
         )
         max_err = max(max_err, abs(z_c - z_probe))
 
+    # Exact algebraic bracket a_5 < 1/sqrt(2) < a_6 (proving ell_1(a_N) != ell_2 for all N >= 5 at n=5):
+    # a_5^2 = 4*(1 - 2/sqrt(5)) < 1/2  <=>  7*sqrt(5) < 16  <=>  245 < 256; and 1/2 < 4/3 = a_6^2.
+    assert 7 * 7 * 5 == 245 < 256 == 16 * 16
+    assert Fraction(1, 2) < Fraction(4, 3)
     for N_odd in (5, 7, 9, 11):
         a_od = 2.0 / math.tan(2.0 * math.pi / N_odd)
         ell1_od = math.acosh(1.0 + 0.5 * a_od * a_od)
         assert abs(ell1_od - math.log(2.0)) > 0.05  # strict mismatch against ell_2 = ln 2
+
+    # Exact integer enumeration for ALL odd N in 5..501 (249 odd values):
+    # 2*c1 + 4*c2 + (N - 2)*c3 = 2*N with edge-length transition parity c1 + c3 == 0 (mod 2)
+    # leaves ONLY {(2, 0, 2), (0, 1, 2)}, both satisfying c1 + 2*c2 == c3 (forcing 4M = 2M).
+    odd_checked = 0
+    for N_odd in range(5, 502, 2):
+        u_f, v_f, w_f = Fraction(2, N_odd), Fraction(4, N_odd), Fraction(N_odd - 2, N_odd)
+        assert len({u_f, v_f, w_f}) == 3
+        sols_e2e: set[tuple[int, int, int]] = set()
+        for c3 in range(4):
+            rem = 2 * N_odd - (N_odd - 2) * c3
+            if rem < 0:
+                continue
+            for c2 in range(rem // 4 + 1):
+                r2 = rem - 4 * c2
+                if r2 % 2 == 0:
+                    c1 = r2 // 2
+                    if (c1 + c3) % 2 == 0:
+                        sols_e2e.add((c1, c2, c3))
+        assert sols_e2e == {(2, 0, 2), (0, 1, 2)}, f"Unexpected odd-N e2e solutions at N={N_odd}: {sols_e2e}"
+        assert all(c1 + 2 * c2 == c3 for c1, c2, c3 in sols_e2e)
+        odd_checked += 1
+    assert odd_checked == 249
 
     # 4f. Explicit (0; 2, 2, 3, 3) periodic closure for equilateral hexagon (n = 6, a = a_6 = 2/sqrt(3)):
     # Half-turns on A_1A_2 and A_4A_5; 120 deg rotations about A_3 (pairing A_2A_3 <-> A_3A_4)
@@ -541,7 +568,7 @@ def verify_v4_p2_dual_tilings_and_genus2_quotient() -> float:
 
     assert max_err < TOL, f"V4 failed: max_err={max_err}"
     print(
-        f"[PASS] V4 P_2 (2,2,2,4) closure, explicit M=8 genus-2 D_4 quotient ({len(seen_tiles)} patch tiles) & a_N parity split (max_err = {max_err:.3e})"
+        f"[PASS] V4 P_2 (2,2,2,4) closure, explicit M=8 genus-2 D_4 quotient ({len(seen_tiles)} patch tiles) & odd-N e2e exclusion ({odd_checked} odd N) (max_err = {max_err:.3e})"
     )
     return max_err
 

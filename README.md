@@ -72,7 +72,7 @@ python -B scripts/verify_ch7_methodology.py
 | 2 | `verify_ch2_preliminaries.py` | `H`/`D` metrics, Cayley pullback, `PSL(2, R)`, Gauss–Bonnet | `1.91e-13` |
 | 3 | `verify_ch3_mm_overview.py` | Quotient areas, 3,780 Cor. 3 triples, Thm. 4/5, Thm. 6 LP | `5.86e-14` |
 | 4 | `verify_ch4_thm5_geometry.py` | `P_a` convexity, 2D area, `BS(1, k)` / `Γ_a`, 60,000-pt partition | `2.91e-13` |
-| 5 | `verify_ch5_aperiodicity.py` | Area, red–blue edges, T-junctions, Thm. 6 LP, `P_2` `M = 8` quotient | `1.31e-14` |
+| 5 | `verify_ch5_aperiodicity.py` | Area, red–blue edges, T-junctions, Thm. 6 LP, `P_2` `M = 8` quotient, odd-`N` edge-to-edge exclusion | `1.31e-14` |
 | 6 | `verify_ch6_thm4_contrast.py` | `n = 3, 4`, `Ω_4` (18,481 tiles) excess, `n ≥ 5` linkage, two layers around 1,711 orientation-preserving star pairs | `1.55e-13` (core), `1.19e-10` (`Ω_4` gap), `4.87e-10` (star matches) |
 | 7 | `verify_ch7_methodology.py` | Analytic arcs, Cayley culling, `μ_p`, 13-layer Thm. 5, far-edge anchoring | `3.79e-13` (core); `3.40e-53` (13-tile fan) |
 
